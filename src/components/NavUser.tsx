@@ -1,13 +1,11 @@
 import {
   LogOut,
   Settings,
-  User,
 } from "lucide-react";
 
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -18,11 +16,9 @@ import { Avatar, AvatarFallback } from "./ui/avatar";
 import { useAppDispatch, useAppSelector } from "@/slice/hook";
 import { logout } from "@/slice/auth.slice";
 import { cn } from "@/lib/utils";
-import { useNavigate } from "react-router-dom";
 
 export function NavUser() {
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
   const user = useAppSelector((state) => state.auth.user);
 
   const firstName = user?.firstName || "";

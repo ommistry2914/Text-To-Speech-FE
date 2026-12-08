@@ -10,6 +10,11 @@ export const routes = [
     allowedRoles: ["superAdmin"],
   },
   {
+    title: "Doc Analyzer",
+    url: "/docAnalyzer",
+    allowedRoles: ["superAdmin", "user"],
+  },
+  {
     title: "Contact Us",
     url: "/contactUs",
     allowedRoles: ["superAdmin", "user"],

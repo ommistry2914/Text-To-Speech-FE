@@ -33,6 +33,7 @@ import { Button } from "./ui/button";
 
 const iconMap: Record<string, React.ElementType> = {
   Home,
+  "Doc Analyzer": FileText,
   Setting: Settings,
   "Super Admin Setting": ShieldCheck,
   "User Setting": User,
@@ -61,6 +62,7 @@ export function AppSidebar({ ...props }) {
 
   const dashboardUrl = user.role === "superAdmin" ? "/superDashboard" : "/userDashboard";
   const isVoiceActive = location.pathname === "/userDashboard" || location.pathname === "/superDashboard";
+  const isDocActive = location.pathname === "/docAnalyzer";
 
   return (
     <>
@@ -125,20 +127,15 @@ export function AppSidebar({ ...props }) {
                 </div>
               </Link>
 
-              {/* Document Analyzer - Docs (Upcoming / Preview) */}
-              <button
-                type="button"
-                onClick={() =>
-                  setPreviewModal({
-                    title: "Document Analyzer",
-                    icon: FileText,
-                    color: "text-blue-500",
-                    bg: "bg-blue-500/15 border-blue-500/25",
-                    description:
-                      "Upload PDFs, research papers, and documents to chat with them in real-time. Request early beta access by contacting us.",
-                  })
-                }
-                className="flex items-center gap-3 p-2.5 rounded-xl border border-border bg-card/50 hover:bg-accent/70 transition-all text-left group"
+              {/* Document Analyzer - Live Tool */}
+              <Link
+                to="/docAnalyzer"
+                className={cn(
+                  "flex items-center gap-3 p-2.5 rounded-xl border transition-all text-left group",
+                  isDocActive
+                    ? "bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-300 shadow-sm"
+                    : "bg-card/50 border-border hover:bg-accent/70 text-foreground"
+                )}
               >
                 <div className="w-8 h-8 rounded-lg bg-blue-500/15 border border-blue-500/25 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
                   <FileText className="w-4 h-4 text-blue-500" />
@@ -146,13 +143,13 @@ export function AppSidebar({ ...props }) {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-1">
                     <span className="text-xs font-semibold truncate">Doc Analyzer</span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400 font-medium">
-                      Preview
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-medium">
+                      Live
                     </span>
                   </div>
                   <p className="text-[11px] text-muted-foreground truncate">Chat with PDFs & docs</p>
                 </div>
-              </button>
+              </Link>
 
               {/* AI Assistant - Chat (Upcoming / Preview) */}
               <button
