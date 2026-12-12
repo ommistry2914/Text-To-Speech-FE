@@ -104,21 +104,21 @@ export default function DashboardContact() {
 
           {/* Upcoming Features Early Access Info */}
           <div className="p-5 rounded-2xl border border-purple-500/25 bg-gradient-to-br from-purple-500/5 via-transparent to-blue-500/5 shadow-sm space-y-3">
-            <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+            <h3 className="text-sm sm:text-base font-semibold text-foreground flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-purple-500" />
-              Upcoming AI Tools
+              Platform Tools &amp; Roadmap
             </h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              We are actively developing the <strong>Document Analyzer</strong> and <strong>AI Chat Assistant</strong>. Request early preview access by dropping us a message!
+            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+              <strong>Document Analyzer</strong> and <strong>Voice Studio</strong> are now live! Need higher limits or early access to the upcoming <strong>AI Chat Assistant</strong>? Drop us a message.
             </p>
             <div className="flex flex-col gap-2 pt-1">
-              <div className="flex items-center gap-2 text-xs text-foreground/80">
-                <FileText className="w-3.5 h-3.5 text-blue-500" />
-                <span>Document Analyzer — PDF & Doc Q&A</span>
+              <div className="flex items-center gap-2 text-xs sm:text-sm text-foreground/90">
+                <FileText className="w-4 h-4 text-blue-500" />
+                <span>Document Analyzer — Live (PDF &amp; Doc Q&amp;A)</span>
               </div>
-              <div className="flex items-center gap-2 text-xs text-foreground/80">
-                <Bot className="w-3.5 h-3.5 text-pink-500" />
-                <span>AI Chat Assistant — Multipurpose AI workspace</span>
+              <div className="flex items-center gap-2 text-xs sm:text-sm text-foreground/90">
+                <Bot className="w-4 h-4 text-pink-500" />
+                <span>AI Chat Assistant — Coming Soon</span>
               </div>
             </div>
           </div>

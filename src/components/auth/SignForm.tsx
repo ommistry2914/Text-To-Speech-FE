@@ -15,7 +15,7 @@ import {
 import { useAppDispatch, useAppSelector } from "@/slice/hook";
 import { register, resetError, selectAuth } from "@/slice/auth.slice";
 import { Link } from "react-router-dom";
-import { Eye, EyeOff, Loader2, Sparkles } from "lucide-react";
+import { Eye, EyeOff, Loader2, ArrowRight } from "lucide-react";
 
 const signupSchema = z
   .object({
@@ -56,8 +56,14 @@ export default function SignUpForm() {
   });
 
   const onSubmit = (data: SignUpFormData) => {
-    const { confirmPassword: _cp, ...rest } = data;
-    dispatch(register(rest));
+    dispatch(
+      register({
+        firstName: data.firstName,
+        lastName: data.lastName,
+        email: data.email,
+        password: data.password,
+      })
+    );
   };
 
   useEffect(() => {
@@ -75,32 +81,32 @@ export default function SignUpForm() {
   return (
     <div className="w-full">
       {/* Header */}
-      <div className="mb-8">
-        <h2 className="text-3xl font-bold text-white mb-2">
+      <div className="mb-7">
+        <h2 className="font-display text-2xl sm:text-3xl font-bold text-white mb-2">
           Create your account
         </h2>
-        <p className="text-zinc-400 text-sm">
-          Start your free journey with JanshoAI today — no credit card needed
+        <p className="text-zinc-300 text-sm sm:text-base">
+          Start free with Document Analyzer &amp; Voice Studio
         </p>
       </div>
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           {/* Name Row */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <FormField
               control={form.control}
               name="firstName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-zinc-300 text-sm font-medium">
+                  <FormLabel className="text-zinc-200 text-sm font-medium">
                     First Name
                   </FormLabel>
                   <FormControl>
                     <Input
                       type="text"
                       placeholder="John"
-                      className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600 h-12 focus:border-purple-500 focus:ring-purple-500/20 transition-colors rounded-xl"
+                      className="bg-zinc-900 border-zinc-800 text-zinc-100 placeholder:text-zinc-500 h-11 text-sm focus:border-violet-500 focus:ring-violet-500/20 transition-colors rounded-lg"
                       {...field}
                     />
                   </FormControl>
@@ -114,14 +120,14 @@ export default function SignUpForm() {
               name="lastName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-zinc-300 text-sm font-medium">
+                  <FormLabel className="text-zinc-200 text-sm font-medium">
                     Last Name
                   </FormLabel>
                   <FormControl>
                     <Input
                       type="text"
                       placeholder="Doe"
-                      className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600 h-12 focus:border-purple-500 focus:ring-purple-500/20 transition-colors rounded-xl"
+                      className="bg-zinc-900 border-zinc-800 text-zinc-100 placeholder:text-zinc-500 h-11 text-sm focus:border-violet-500 focus:ring-violet-500/20 transition-colors rounded-lg"
                       {...field}
                     />
                   </FormControl>
@@ -136,14 +142,14 @@ export default function SignUpForm() {
             name="email"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-zinc-300 text-sm font-medium">
+                <FormLabel className="text-zinc-200 text-sm font-medium">
                   Email address
                 </FormLabel>
                 <FormControl>
                   <Input
                     type="email"
                     placeholder="you@example.com"
-                    className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600 h-12 focus:border-purple-500 focus:ring-purple-500/20 transition-colors rounded-xl"
+                    className="bg-zinc-900 border-zinc-800 text-zinc-100 placeholder:text-zinc-500 h-11 text-sm focus:border-violet-500 focus:ring-violet-500/20 transition-colors rounded-lg"
                     {...field}
                   />
                 </FormControl>
@@ -157,7 +163,7 @@ export default function SignUpForm() {
             name="password"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-zinc-300 text-sm font-medium">
+                <FormLabel className="text-zinc-200 text-sm font-medium">
                   Password
                 </FormLabel>
                 <FormControl>
@@ -165,13 +171,14 @@ export default function SignUpForm() {
                     <Input
                       type={showPassword ? "text" : "password"}
                       placeholder="Min. 8 chars (Aa, 1, #)"
-                      className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600 h-12 focus:border-purple-500 focus:ring-purple-500/20 transition-colors rounded-xl pr-12"
+                      className="bg-zinc-900 border-zinc-800 text-zinc-100 placeholder:text-zinc-500 h-11 text-sm focus:border-violet-500 focus:ring-violet-500/20 transition-colors rounded-lg pr-11"
                       {...field}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 transition-colors"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 transition-colors"
                     >
                       {showPassword ? (
                         <EyeOff className="w-4 h-4" />
@@ -191,7 +198,7 @@ export default function SignUpForm() {
             name="confirmPassword"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className="text-zinc-300 text-sm font-medium">
+                <FormLabel className="text-zinc-200 text-sm font-medium">
                   Confirm Password
                 </FormLabel>
                 <FormControl>
@@ -199,13 +206,14 @@ export default function SignUpForm() {
                     <Input
                       type={showConfirm ? "text" : "password"}
                       placeholder="Repeat your password"
-                      className="bg-white/5 border-white/10 text-white placeholder:text-zinc-600 h-12 focus:border-purple-500 focus:ring-purple-500/20 transition-colors rounded-xl pr-12"
+                      className="bg-zinc-900 border-zinc-800 text-zinc-100 placeholder:text-zinc-500 h-11 text-sm focus:border-violet-500 focus:ring-violet-500/20 transition-colors rounded-lg pr-11"
                       {...field}
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirm(!showConfirm)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300 transition-colors"
+                      aria-label={showConfirm ? "Hide confirm password" : "Show confirm password"}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 transition-colors"
                     >
                       {showConfirm ? (
                         <EyeOff className="w-4 h-4" />
@@ -221,25 +229,25 @@ export default function SignUpForm() {
           />
 
           {error && (
-            <div className="rounded-xl bg-red-500/10 border border-red-500/20 px-4 py-3">
-              <p className="text-red-400 text-sm text-center">{error}</p>
+            <div className="rounded-lg bg-red-500/10 border border-red-500/30 px-4 py-3">
+              <p className="text-red-300 text-sm text-center">{error}</p>
             </div>
           )}
 
           <Button
             type="submit"
-            className="w-full h-12 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white font-semibold rounded-xl shadow-lg shadow-purple-500/20 hover:shadow-purple-500/40 transition-all duration-300 hover:scale-[1.01] active:scale-[0.99] text-base mt-2"
+            className="w-full h-11 bg-violet-600 hover:bg-violet-500 text-white font-semibold rounded-lg transition-colors text-sm sm:text-base mt-2 gap-2"
             disabled={loading}
           >
             {loading ? (
               <>
-                <Loader2 className="mr-2 w-4 h-4 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin" />
                 Creating account...
               </>
             ) : (
               <>
-                <Sparkles className="mr-2 w-4 h-4" />
                 Create Free Account
+                <ArrowRight className="w-4 h-4" />
               </>
             )}
           </Button>
@@ -247,13 +255,13 @@ export default function SignUpForm() {
       </Form>
 
       {/* Login link */}
-      <p className="mt-6 text-center text-sm text-zinc-500">
+      <p className="mt-6 text-center text-sm text-zinc-400">
         Already have an account?{" "}
         <Link
           to="/login"
-          className="text-purple-400 hover:text-purple-300 font-medium transition-colors"
+          className="text-violet-400 hover:text-violet-300 font-medium transition-colors"
         >
-          Sign in →
+          Sign in
         </Link>
       </p>
     </div>

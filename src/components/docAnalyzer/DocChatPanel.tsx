@@ -40,8 +40,8 @@ const CitationPills: React.FC<{ citations: DocCitation[] }> = ({ citations }) =>
   return (
     <div className="mt-2.5 pt-2 border-t border-border/60 space-y-2">
       <div className="flex items-center gap-1.5 flex-wrap">
-        <span className="text-[10px] font-medium text-muted-foreground flex items-center gap-1">
-          <BookOpen className="w-3 h-3" />
+        <span className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+          <BookOpen className="w-3.5 h-3.5" />
           Sources:
         </span>
         {citations.slice(0, 4).map((c, idx) => {
@@ -55,7 +55,7 @@ const CitationPills: React.FC<{ citations: DocCitation[] }> = ({ citations }) =>
               type="button"
               onClick={() => setExpandedIdx(isOpen ? null : idx)}
               className={cn(
-                "inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border transition-colors",
+                "inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full border transition-colors",
                 isOpen
                   ? "bg-blue-500/15 border-blue-500/40 text-blue-600 dark:text-blue-400"
                   : "bg-background border-border text-muted-foreground hover:text-foreground"
@@ -63,9 +63,9 @@ const CitationPills: React.FC<{ citations: DocCitation[] }> = ({ citations }) =>
             >
               <span>{label}</span>
               {isOpen ? (
-                <ChevronUp className="w-2.5 h-2.5" />
+                <ChevronUp className="w-3 h-3" />
               ) : (
-                <ChevronDown className="w-2.5 h-2.5" />
+                <ChevronDown className="w-3 h-3" />
               )}
             </button>
           );
@@ -73,7 +73,7 @@ const CitationPills: React.FC<{ citations: DocCitation[] }> = ({ citations }) =>
       </div>
 
       {expandedIdx !== null && citations[expandedIdx] && (
-        <div className="text-[11px] text-muted-foreground bg-background/80 border border-border rounded-lg p-2.5 leading-relaxed">
+        <div className="text-xs text-muted-foreground bg-background/80 border border-border rounded-lg p-3 leading-relaxed">
           <span className="font-semibold text-foreground block mb-1">
             {citations[expandedIdx].pageNumber
               ? `Page ${citations[expandedIdx].pageNumber}`
@@ -129,10 +129,10 @@ export const DocChatPanel: React.FC<DocChatPanelProps> = ({
             <Bot className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-foreground truncate">
+            <h2 className="text-sm sm:text-base font-semibold text-foreground truncate">
               Ask AI About This Doc
             </h2>
-            <p className="text-[11px] text-muted-foreground truncate">
+            <p className="text-xs text-muted-foreground truncate">
               Grounded answers with page citations
             </p>
           </div>
@@ -160,21 +160,21 @@ export const DocChatPanel: React.FC<DocChatPanelProps> = ({
               <Sparkles className="w-5 h-5" />
             </div>
             <div className="space-y-1 max-w-xs">
-              <p className="text-sm font-semibold text-foreground">
+              <p className="text-sm sm:text-base font-semibold text-foreground">
                 Ready to analyze "{docName}"
               </p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs sm:text-sm text-muted-foreground">
                 Ask specific questions, extract tables, compare clauses, or request summaries.
               </p>
             </div>
             {suggestedQuestions.length > 0 && isDocReady && (
-              <div className="w-full max-w-sm space-y-1.5">
+              <div className="w-full max-w-sm space-y-2">
                 {suggestedQuestions.slice(0, 3).map((q, idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => onSendQuestion(q)}
-                    className="w-full text-left text-xs px-3 py-2 rounded-xl border border-border bg-background/60 hover:bg-blue-500/10 hover:border-blue-500/30 transition-all text-foreground"
+                    className="w-full text-left text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-border bg-background/60 hover:bg-blue-500/10 hover:border-blue-500/30 transition-all text-foreground"
                   >
                     {q}
                   </button>
@@ -202,7 +202,7 @@ export const DocChatPanel: React.FC<DocChatPanelProps> = ({
 
                   <div
                     className={cn(
-                      "max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed",
+                      "max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed",
                       isUser
                         ? "bg-primary text-primary-foreground rounded-tr-sm"
                         : "bg-muted/50 border border-border text-foreground rounded-tl-sm"
@@ -212,7 +212,7 @@ export const DocChatPanel: React.FC<DocChatPanelProps> = ({
                       <p className="whitespace-pre-wrap">{msg.content}</p>
                     ) : (
                       <>
-                        <div className="prose prose-xs dark:prose-invert max-w-none break-words [&>p]:my-1 [&>ul]:my-1 [&>ol]:my-1">
+                        <div className="prose prose-sm dark:prose-invert max-w-none break-words [&>p]:my-1.5 [&>ul]:my-1.5 [&>ol]:my-1.5">
                           <ReactMarkdown remarkPlugins={[remarkGfm]}>
                             {msg.content}
                           </ReactMarkdown>
@@ -221,12 +221,12 @@ export const DocChatPanel: React.FC<DocChatPanelProps> = ({
                           <button
                             type="button"
                             onClick={() => handleCopy(msg._id, msg.content)}
-                            className="inline-flex items-center gap-1 text-[10px] text-muted-foreground hover:text-foreground"
+                            className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
                           >
                             {copiedId === msg._id ? (
-                              <Check className="w-3 h-3 text-emerald-500" />
+                              <Check className="w-3.5 h-3.5 text-emerald-500" />
                             ) : (
-                              <Copy className="w-3 h-3" />
+                              <Copy className="w-3.5 h-3.5" />
                             )}
                             Copy
                           </button>
@@ -250,18 +250,18 @@ export const DocChatPanel: React.FC<DocChatPanelProps> = ({
                 <div className="w-7 h-7 rounded-lg bg-blue-500/15 border border-blue-500/25 flex items-center justify-center text-blue-500 shrink-0 mt-0.5">
                   <Bot className="w-3.5 h-3.5" />
                 </div>
-                <div className="max-w-[85%] rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs leading-relaxed bg-muted/50 border border-border text-foreground">
+                <div className="max-w-[85%] rounded-2xl rounded-tl-sm px-4 py-3 text-sm leading-relaxed bg-muted/50 border border-border text-foreground">
                   {streamingAnswer ? (
-                    <div className="prose prose-xs dark:prose-invert max-w-none break-words [&>p]:my-1">
+                    <div className="prose prose-sm dark:prose-invert max-w-none break-words [&>p]:my-1.5">
                       <ReactMarkdown remarkPlugins={[remarkGfm]}>
                         {streamingAnswer}
                       </ReactMarkdown>
-                      <span className="inline-block w-1.5 h-3.5 bg-blue-500 animate-pulse ml-0.5 align-middle" />
+                      <span className="inline-block w-1.5 h-4 bg-blue-500 animate-pulse ml-0.5 align-middle" />
                     </div>
                   ) : (
-                    <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                      <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-500" />
-                      Searching document & generating answer...
+                    <span className="inline-flex items-center gap-2 text-muted-foreground">
+                      <Loader2 className="w-4 h-4 animate-spin text-blue-500" />
+                      Searching document &amp; generating answer...
                     </span>
                   )}
                   <CitationPills citations={streamingCitations} />
@@ -292,7 +292,7 @@ export const DocChatPanel: React.FC<DocChatPanelProps> = ({
             }
             disabled={!isDocReady || isStreaming}
             rows={2}
-            className="min-h-[44px] max-h-28 resize-none text-xs rounded-xl"
+            className="min-h-[48px] max-h-32 resize-none text-sm rounded-xl"
           />
           <Button
             size="icon"

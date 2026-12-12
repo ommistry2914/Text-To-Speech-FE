@@ -1,14 +1,15 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Menu, X } from "lucide-react";
+import { Menu, ArrowRight } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import LogoImage from "../../assets/images/janshoai-logo-2-bg-dark.png";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
-  { href: "#features", label: "Features" },
-  { href: "#pricing", label: "Pricing" },
+  { href: "#product", label: "Product" },
+  { href: "#workflow", label: "Workflow" },
+  { href: "#pricing", label: "Plans" },
   { href: "#faq", label: "FAQ" },
   { href: "#contact", label: "Contact" },
 ];
@@ -27,7 +28,7 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 30);
+    const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -35,84 +36,120 @@ const Navbar = () => {
   return (
     <header
       className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-500",
+        "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
         scrolled
-          ? "bg-black/85 backdrop-blur-xl border-b border-white/10 py-3 shadow-2xl"
-          : "bg-transparent py-4"
+          ? "bg-zinc-950/90 backdrop-blur-md border-b border-white/10 shadow-lg shadow-black/20"
+          : "bg-zinc-950/60 backdrop-blur-sm border-b border-transparent"
       )}
     >
-      <div className="container mx-auto px-6 flex items-center justify-between">
-        {/* Logo - Single image, works in light and dark */}
-        <Link to="/" className="flex items-center group">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        {/* Brand */}
+        <Link to="/" className="flex items-center shrink-0">
           <img
             src={LogoImage}
             alt="JanshoAI"
-            className="h-10 md:h-11 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+            className="h-9 sm:h-10 w-auto object-contain"
           />
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-8">
+        <nav className="hidden md:flex items-center gap-1">
           {navLinks.map((link) => (
             <button
               key={link.href}
+              type="button"
               onClick={() => scrollToSection(link.href)}
-              className="text-sm font-medium text-zinc-400 hover:text-white transition-colors relative group"
+              className="px-3.5 py-2 rounded-lg text-sm font-medium text-zinc-300 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
             >
               {link.label}
-              <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-500 to-blue-500 group-hover:w-full transition-all duration-300" />
             </button>
           ))}
         </nav>
 
-        {/* CTA Buttons */}
-        <div className="hidden lg:flex items-center gap-3">
+        {/* Desktop Actions */}
+        <div className="hidden md:flex items-center gap-2.5 shrink-0">
           <Button
             variant="ghost"
-            className="text-zinc-300 hover:text-white hover:bg-white/5 rounded-full px-5"
+            className="text-sm font-medium text-zinc-200 hover:text-white hover:bg-white/[0.08] rounded-lg px-4 h-9"
             onClick={() => navigate("/login")}
           >
-            Log in
+            Sign in
           </Button>
           <Button
-            className="bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white rounded-full px-6 shadow-lg shadow-purple-500/20 transition-all hover:shadow-purple-500/40"
+            className="bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold rounded-lg px-4 h-9 gap-1.5 shadow-sm transition-colors"
             onClick={() => navigate("/register")}
           >
-            Get Started Free
+            Start Free
+            <ArrowRight className="w-3.5 h-3.5" />
           </Button>
         </div>
 
         {/* Mobile Menu */}
-        <div className="lg:hidden">
+        <div className="md:hidden">
           <Sheet open={isOpen} onOpenChange={setIsOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-white hover:bg-white/10">
-                {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Open navigation menu"
+                className="text-zinc-200 hover:text-white hover:bg-white/10"
+              >
+                <Menu className="w-5 h-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="bg-zinc-950/98 backdrop-blur-xl border-zinc-800 text-white w-[280px]">
-              <div className="flex flex-col gap-6 mt-8">
-                <Link to="/" className="flex items-center" onClick={() => setIsOpen(false)}>
+            <SheetContent
+              side="right"
+              className="bg-zinc-950 border-zinc-800 text-zinc-100 w-[290px] p-6"
+            >
+              <div className="flex flex-col gap-6 mt-4">
+                <Link
+                  to="/"
+                  className="flex items-center"
+                  onClick={() => setIsOpen(false)}
+                >
                   <img
                     src={LogoImage}
                     alt="JanshoAI"
-                    className="h-10 w-auto object-contain"
+                    className="h-9 w-auto object-contain"
                   />
                 </Link>
+
                 <div className="flex flex-col gap-1">
                   {navLinks.map((link) => (
                     <button
                       key={link.href}
-                      onClick={() => { scrollToSection(link.href); setIsOpen(false); }}
-                      className="text-base font-medium text-zinc-400 hover:text-white hover:bg-white/5 transition-all rounded-xl px-4 py-3 text-left"
+                      type="button"
+                      onClick={() => {
+                        scrollToSection(link.href);
+                        setIsOpen(false);
+                      }}
+                      className="text-base font-medium text-zinc-200 hover:text-white hover:bg-white/[0.07] transition-colors rounded-lg px-3.5 py-2.5 text-left"
                     >
                       {link.label}
                     </button>
                   ))}
                 </div>
-                <div className="flex flex-col gap-3 pt-4 border-t border-zinc-800">
-                  <Button variant="outline" className="w-full rounded-full border-zinc-700 text-white hover:bg-zinc-800" onClick={() => { setIsOpen(false); navigate("/login"); }}>Log in</Button>
-                  <Button className="w-full rounded-full bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white" onClick={() => { setIsOpen(false); navigate("/register"); }}>Get Started Free</Button>
+
+                <div className="flex flex-col gap-2.5 pt-4 border-t border-zinc-800">
+                  <Button
+                    variant="outline"
+                    className="w-full rounded-lg border-zinc-700 bg-transparent text-zinc-100 hover:bg-zinc-800 h-10 text-sm font-medium"
+                    onClick={() => {
+                      setIsOpen(false);
+                      navigate("/login");
+                    }}
+                  >
+                    Sign in
+                  </Button>
+                  <Button
+                    className="w-full rounded-lg bg-violet-600 hover:bg-violet-500 text-white h-10 text-sm font-semibold"
+                    onClick={() => {
+                      setIsOpen(false);
+                      navigate("/register");
+                    }}
+                  >
+                    Start Free
+                  </Button>
                 </div>
               </div>
             </SheetContent>

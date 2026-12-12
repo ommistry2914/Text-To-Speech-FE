@@ -269,22 +269,22 @@ const DocAnalyzer: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-7rem)] max-w-[1600px] mx-auto space-y-4">
+    <div className="flex flex-col min-h-[calc(100dvh-6.75rem)] lg:h-[calc(100dvh-6.75rem)] max-w-7xl mx-auto space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between gap-3 flex-wrap shrink-0">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-foreground flex items-center gap-2">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-2.5">
             <FileText className="w-6 h-6 text-blue-500" />
             Doc Analyzer
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-            Upload PDFs, Word docs, or text files for instant AI insights & cited Q&A
+          <p className="text-sm sm:text-base text-muted-foreground mt-0.5">
+            Upload PDFs, Word docs, or text files (up to 2 MB) for instant AI insights &amp; cited Q&amp;A
           </p>
         </div>
 
         <Badge
           variant="outline"
-          className="text-blue-600 dark:text-blue-400 border-blue-500/30 bg-blue-500/5 hidden sm:flex items-center gap-1.5"
+          className="text-blue-600 dark:text-blue-400 border-blue-500/30 bg-blue-500/5 hidden sm:flex items-center gap-1.5 text-xs px-3 py-1"
         >
           <ShieldCheck className="w-3.5 h-3.5" />
           RAG Citations + Cloud Storage
@@ -339,7 +339,7 @@ const DocAnalyzer: React.FC = () => {
         {/* Left: Upload + Library */}
         <div
           className={cn(
-            "lg:col-span-3 flex flex-col min-h-0 bg-card border border-border rounded-2xl p-3.5 space-y-3",
+            "lg:col-span-3 flex flex-col min-h-[420px] lg:min-h-0 bg-card border border-border rounded-2xl p-3.5 space-y-3",
             mobilePane !== "library" && "hidden lg:flex"
           )}
         >
@@ -371,7 +371,7 @@ const DocAnalyzer: React.FC = () => {
         {/* Middle: Insights & Preview */}
         <div
           className={cn(
-            "lg:col-span-5 min-h-0 flex flex-col",
+            "lg:col-span-5 min-h-[460px] lg:min-h-0 flex flex-col",
             mobilePane !== "insights" && "hidden lg:flex"
           )}
         >
@@ -400,7 +400,7 @@ const DocAnalyzer: React.FC = () => {
         {/* Right: AI Chat */}
         <div
           className={cn(
-            "lg:col-span-4 min-h-0 flex flex-col",
+            "lg:col-span-4 min-h-[480px] lg:min-h-0 flex flex-col",
             mobilePane !== "chat" && "hidden lg:flex"
           )}
         >

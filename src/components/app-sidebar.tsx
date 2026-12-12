@@ -99,31 +99,31 @@ export function AppSidebar({ ...props }) {
 
           {/* AI Tools Vertical Section */}
           <div className="px-3 pt-4 pb-2">
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-2 mb-2">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2 mb-2.5">
               AI Tools
             </p>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
               {/* Voice Generator - Active Tool */}
               <Link
                 to={dashboardUrl}
                 className={cn(
-                  "flex items-center gap-3 p-2.5 rounded-xl border transition-all text-left group",
+                  "flex items-center gap-3 p-3 rounded-xl border transition-all text-left group",
                   isVoiceActive
                     ? "bg-purple-500/10 border-purple-500/30 text-purple-600 dark:text-purple-300 shadow-sm"
                     : "bg-card/50 border-border hover:bg-accent/70 text-foreground"
                 )}
               >
-                <div className="w-8 h-8 rounded-lg bg-purple-500/15 border border-purple-500/25 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+                <div className="w-9 h-9 rounded-lg bg-purple-500/15 border border-purple-500/25 flex items-center justify-center flex-shrink-0">
                   <Mic className="w-4 h-4 text-purple-500" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs font-semibold truncate">Voice Generator</span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-medium">
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="text-sm font-semibold truncate">Voice Studio</span>
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-medium">
                       Live
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground truncate">Text-to-speech studio</p>
+                  <p className="text-xs text-muted-foreground truncate">Text-to-speech studio</p>
                 </div>
               </Link>
 
@@ -131,23 +131,23 @@ export function AppSidebar({ ...props }) {
               <Link
                 to="/docAnalyzer"
                 className={cn(
-                  "flex items-center gap-3 p-2.5 rounded-xl border transition-all text-left group",
+                  "flex items-center gap-3 p-3 rounded-xl border transition-all text-left group",
                   isDocActive
                     ? "bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-300 shadow-sm"
                     : "bg-card/50 border-border hover:bg-accent/70 text-foreground"
                 )}
               >
-                <div className="w-8 h-8 rounded-lg bg-blue-500/15 border border-blue-500/25 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+                <div className="w-9 h-9 rounded-lg bg-blue-500/15 border border-blue-500/25 flex items-center justify-center flex-shrink-0">
                   <FileText className="w-4 h-4 text-blue-500" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs font-semibold truncate">Doc Analyzer</span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-medium">
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="text-sm font-semibold truncate">Doc Analyzer</span>
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-medium">
                       Live
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground truncate">Chat with PDFs & docs</p>
+                  <p className="text-xs text-muted-foreground truncate">Chat with PDFs &amp; docs</p>
                 </div>
               </Link>
 
@@ -164,19 +164,19 @@ export function AppSidebar({ ...props }) {
                       "Smart conversational AI for research, copywriting, brainstorming, and code assistance. Request early beta access by contacting us.",
                   })
                 }
-                className="flex items-center gap-3 p-2.5 rounded-xl border border-border bg-card/50 hover:bg-accent/70 transition-all text-left group"
+                className="flex items-center gap-3 p-3 rounded-xl border border-border bg-card/50 hover:bg-accent/70 transition-all text-left group"
               >
-                <div className="w-8 h-8 rounded-lg bg-pink-500/15 border border-pink-500/25 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+                <div className="w-9 h-9 rounded-lg bg-pink-500/15 border border-pink-500/25 flex items-center justify-center flex-shrink-0">
                   <Bot className="w-4 h-4 text-pink-500" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs font-semibold truncate">AI Chat Assistant</span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-pink-500/15 text-pink-600 dark:text-pink-400 font-medium">
-                      Preview
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="text-sm font-semibold truncate">AI Assistant</span>
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-medium">
+                      Soon
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground truncate">Smart conversations</p>
+                  <p className="text-xs text-muted-foreground truncate">Cross-doc research</p>
                 </div>
               </button>
 
@@ -184,23 +184,23 @@ export function AppSidebar({ ...props }) {
               <Link
                 to="/contactUs"
                 className={cn(
-                  "flex items-center gap-3 p-2.5 rounded-xl border transition-all text-left group",
+                  "flex items-center gap-3 p-3 rounded-xl border transition-all text-left group",
                   location.pathname === "/contactUs"
                     ? "bg-primary/10 border-primary/30 text-primary shadow-sm"
                     : "bg-card/50 border-border hover:bg-accent/70 text-foreground"
                 )}
               >
-                <div className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform">
+                <div className="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center flex-shrink-0">
                   <Mail className="w-4 h-4 text-emerald-500" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs font-semibold truncate">Contact Us</span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-medium">
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="text-sm font-semibold truncate">Contact Us</span>
+                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-medium">
                       Support
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground truncate">Get help & early access</p>
+                  <p className="text-xs text-muted-foreground truncate">Get help &amp; feedback</p>
                 </div>
               </Link>
             </div>

@@ -134,12 +134,12 @@ export const DocInsightsPanel: React.FC<DocInsightsPanelProps> = ({
   return (
     <div className="flex flex-col h-full min-h-0 bg-card border border-border rounded-2xl overflow-hidden">
       {/* Header & Tabs */}
-      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-border bg-muted/20">
-        <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-foreground truncate">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 py-3 border-b border-border bg-muted/20">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-sm sm:text-base font-semibold text-foreground truncate">
             {document.originalName}
           </h2>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {formatBytes(document.fileSize)} • {document.pageCount || 1} pages •{" "}
             {document.wordCount.toLocaleString()} words
           </p>
@@ -150,7 +150,7 @@ export const DocInsightsPanel: React.FC<DocInsightsPanelProps> = ({
             type="button"
             onClick={() => setActiveTab("insights")}
             className={cn(
-              "flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-all",
+              "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all",
               activeTab === "insights"
                 ? "bg-background text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
@@ -163,7 +163,7 @@ export const DocInsightsPanel: React.FC<DocInsightsPanelProps> = ({
             type="button"
             onClick={() => setActiveTab("preview")}
             className={cn(
-              "flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition-all",
+              "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all",
               activeTab === "preview"
                 ? "bg-background text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground"
@@ -280,13 +280,13 @@ export const DocInsightsPanel: React.FC<DocInsightsPanelProps> = ({
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Key Takeaways
                   </h3>
-                  <ul className="space-y-1.5">
+                  <ul className="space-y-2">
                     {analysis.keyPoints.map((point, i) => (
                       <li
                         key={i}
-                        className="flex items-start gap-2 text-xs text-foreground leading-relaxed bg-muted/30 rounded-lg p-2.5 border border-border/50"
+                        className="flex items-start gap-2.5 text-sm text-foreground leading-relaxed bg-muted/30 rounded-lg p-3 border border-border/50"
                       >
-                        <span className="w-4 h-4 rounded-full bg-blue-500/15 text-blue-500 font-semibold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                        <span className="w-5 h-5 rounded-full bg-blue-500/15 text-blue-500 font-semibold text-xs flex items-center justify-center shrink-0 mt-0.5">
                           {i + 1}
                         </span>
                         <span>{point}</span>
@@ -373,13 +373,13 @@ export const DocInsightsPanel: React.FC<DocInsightsPanelProps> = ({
                     <HelpCircle className="w-3.5 h-3.5" />
                     Suggested Questions (Click to Ask)
                   </h3>
-                  <div className="flex flex-col gap-1.5">
+                  <div className="flex flex-col gap-2">
                     {analysis.suggestedQuestions.map((q, i) => (
                       <button
                         key={i}
                         type="button"
                         onClick={() => onAskSuggested(q)}
-                        className="text-left text-xs px-3 py-2 rounded-xl border border-border bg-background/70 hover:bg-blue-500/10 hover:border-blue-500/30 transition-all text-foreground"
+                        className="text-left text-sm px-3.5 py-2.5 rounded-xl border border-border bg-background/70 hover:bg-blue-500/10 hover:border-blue-500/30 transition-all text-foreground"
                       >
                         {q}
                       </button>

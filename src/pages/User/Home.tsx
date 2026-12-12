@@ -76,24 +76,24 @@ const Home: React.FC = () => {
   const charCount = text.length;
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
+    <div className="max-w-6xl mx-auto space-y-6">
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-2.5">
             <Mic className="w-6 h-6 text-primary" />
-            Voice Generator
+            Voice Studio
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Transform text into natural-sounding speech
+          <p className="text-sm sm:text-base text-muted-foreground mt-1">
+            Transform English &amp; Hindi text into natural-sounding speech
           </p>
         </div>
         <Badge
           variant="outline"
-          className="text-primary border-primary/30 bg-primary/5 hidden sm:flex items-center gap-1.5"
+          className="text-primary border-primary/30 bg-primary/5 hidden sm:flex items-center gap-1.5 text-xs px-3 py-1"
         >
           <AudioLines className="w-3.5 h-3.5" />
-          AI Powered
+          Neural TTS
         </Badge>
       </div>
 
@@ -272,12 +272,12 @@ const Home: React.FC = () => {
           </Button>
 
           {/* Tips card */}
-          <div className="rounded-2xl border border-border bg-muted/30 p-4 text-xs text-muted-foreground space-y-2">
-            <p className="font-semibold text-foreground text-xs">💡 Tips</p>
-            <ul className="space-y-1 list-disc list-inside">
+          <div className="rounded-2xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground space-y-2">
+            <p className="font-semibold text-foreground text-sm">Studio Tips</p>
+            <ul className="space-y-1.5 list-disc list-inside text-xs sm:text-sm">
               <li>Add punctuation for natural pauses</li>
-              <li>Hindi & English text both supported</li>
-              <li>Shorter text = faster generation</li>
+              <li>Hindi &amp; English text both supported</li>
+              <li>Shorter passages generate faster</li>
             </ul>
           </div>
         </div>

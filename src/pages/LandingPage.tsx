@@ -1,8 +1,8 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
   ArrowRight,
-  Sparkles,
   FileText,
   Mic,
   Bot,
@@ -11,276 +11,506 @@ import {
   ChevronDown,
   Mail,
   MapPin,
-  Phone,
+  Clock,
   Send,
-  Star,
+  ShieldCheck,
   Zap,
-  Shield,
-  Github,
-  Twitter,
-  Linkedin,
+  BookOpen,
+  Play,
+  Volume2,
+  Layers,
 } from "lucide-react";
 import LogoImage from "@/assets/images/janshoai-logo-2-bg-dark.png";
 import Navbar from "@/components/landingPage/Navbar";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
 
-/* ─────────────────────────────────────────
-   DATA
-───────────────────────────────────────── */
-const features = [
+const capabilities = [
   {
     icon: FileText,
-    color: "blue",
-    title: "Document Analyzer",
+    status: "Live",
+    statusStyle: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+    accent: "text-sky-400",
+    iconBox: "bg-sky-500/10 border-sky-500/25",
+    title: "AI Document Analyzer",
     description:
-      "Upload any PDF, DOCX, or TXT and instantly chat with your document. Get cited answers, summaries, and key insights in seconds.",
-    points: ["Instant AI summarization", "Cited Q&A from source text", "PDF · DOCX · TXT support"],
-    iconBg: "bg-blue-500/10 border-blue-500/20",
-    iconColor: "text-blue-400",
-    checkColor: "text-blue-400",
-    glow: "bg-blue-600/20",
+      "Upload PDFs, Word docs, Markdown, CSV, or JSON files up to 2 MB. Automatic semantic chunking extracts key insights and powers cited Q&A.",
+    points: [
+      "Executive summary, entities & topic tags",
+      "Streaming RAG answers with page citations",
+      "Encrypted cloud storage & private PDF preview",
+    ],
   },
   {
     icon: Mic,
-    color: "purple",
-    title: "Voice Generator",
+    status: "Live",
+    statusStyle: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+    accent: "text-violet-400",
+    iconBox: "bg-violet-500/10 border-violet-500/25",
+    title: "Neural Voice Studio",
     description:
-      "Transform text into natural, expressive speech. 50+ voices, multiple languages, customizable pitch and speed — export in one click.",
-    points: ["50+ voices & accents", "Hindi + English support", "WAV/MP3 one-click export"],
-    iconBg: "bg-purple-500/10 border-purple-500/20",
-    iconColor: "text-purple-400",
-    checkColor: "text-purple-400",
-    glow: "bg-purple-600/20",
+      "Convert scripts and articles into lifelike speech with natural cadence. Fine-tune voice profiles, speed, and pitch, then export clean WAV audio.",
+    points: [
+      "English & Hindi bilingual synthesis",
+      "Adjustable speed & pitch presets",
+      "One-click studio WAV download",
+    ],
   },
   {
     icon: Bot,
-    color: "pink",
-    title: "AI Assistant",
+    status: "Roadmap",
+    statusStyle: "bg-zinc-800 text-zinc-300 border-zinc-700",
+    accent: "text-zinc-300",
+    iconBox: "bg-zinc-800/80 border-zinc-700",
+    title: "Multi-Doc AI Assistant",
     description:
-      "Your always-on AI companion for brainstorming, drafting content, debugging code, and solving complex problems in any domain.",
-    points: ["Context-aware multi-turn chat", "Code & content generation", "Customizable AI persona"],
-    iconBg: "bg-pink-500/10 border-pink-500/20",
-    iconColor: "text-pink-400",
-    checkColor: "text-pink-400",
-    glow: "bg-pink-600/20",
+      "Cross-document research assistant for comparing contracts, drafting briefs, and synthesizing knowledge across your entire workspace library.",
+    points: [
+      "Cross-file comparison & synthesis",
+      "Custom workspace prompt templates",
+      "Early access available on request",
+    ],
   },
 ];
 
 const plans = [
   {
-    name: "Starter",
-    price: "Free",
-    period: "",
-    desc: "For individuals exploring AI tools.",
-    features: ["5 document uploads/month", "10 min voice generation/month", "50 AI messages/day"],
-    cta: "Get Started Free",
-    highlight: false,
-  },
-  {
-    name: "Pro",
-    price: "₹499",
-    period: "/mo",
-    desc: "For creators and professionals.",
-    badge: "Most Popular",
-    features: ["Unlimited document uploads", "5 hrs voice generation/month", "Unlimited AI messages", "Priority processing", "API access"],
-    cta: "Start Pro Trial",
+    name: "Free",
+    price: "₹0",
+    period: "/month",
+    desc: "Everything you need for daily document analysis and speech generation.",
+    features: [
+      "Document Analyzer (PDF, DOCX, TXT, MD, CSV)",
+      "Up to 2 MB per document with cited RAG chat",
+      "Bilingual Voice Studio with WAV export",
+      "No credit card required",
+    ],
+    cta: "Launch Free Workspace",
     highlight: true,
+    route: "/register",
   },
   {
-    name: "Enterprise",
+    name: "Team & Custom",
     price: "Custom",
     period: "",
-    desc: "For teams and organizations.",
-    features: ["Everything in Pro", "Custom voice cloning", "SSO & team management", "Dedicated support", "99.99% SLA"],
-    cta: "Contact Sales",
+    desc: "Tailored limits, dedicated storage buckets, and priority API throughput.",
+    features: [
+      "Higher file limits & dedicated vector indexes",
+      "Role-based access & organization workspaces",
+      "Custom voice profiles & batch pipelines",
+      "Direct engineering support",
+    ],
+    cta: "Contact Our Team",
     highlight: false,
+    route: "/#contact",
   },
 ];
 
 const faqs = [
   {
-    q: "What file formats does the Document Analyzer support?",
-    a: "JanshoAI supports PDF, DOCX, and TXT files. You can upload documents up to 50MB and get instant AI-powered analysis with cited answers.",
+    q: "Which document formats and file sizes are supported?",
+    a: "Document Analyzer supports PDF, DOCX, TXT, MD, CSV, and JSON files up to 2 MB per upload. Scanned PDFs automatically fall back to AI OCR extraction.",
   },
   {
-    q: "How realistic are the generated voices?",
-    a: "Our voice engine uses state-of-the-art neural TTS models producing speech nearly indistinguishable from a human. Choose from 50+ voices across multiple accents including Indian English and Hindi.",
+    q: "How does JanshoAI prevent AI hallucinations in document Q&A?",
+    a: "Every uploaded file is split into page-aware chunks and indexed with vector embeddings. When you ask a question, the top matching excerpts are retrieved and the model cites exact page or section numbers inline.",
   },
   {
-    q: "Is my data private and secure?",
-    a: "Yes. All documents and data are encrypted at rest (AES-256) and in transit (TLS 1.3). Your content is never used to train our models without explicit permission.",
+    q: "Which languages are supported in Voice Studio?",
+    a: "Voice Studio supports both English and Hindi (Devanagari & Hinglish) with selectable speaker voices, speed presets, pitch controls, and instant WAV export.",
   },
   {
-    q: "Can I cancel my subscription anytime?",
-    a: "Absolutely. No lock-in contracts. Cancel your Pro subscription at any time and you'll retain access until the end of your billing cycle.",
-  },
-  {
-    q: "Is there a free plan?",
-    a: "Yes! The Starter plan is permanently free with generous limits — no credit card required to sign up.",
+    q: "Are my uploaded documents kept private?",
+    a: "Yes. Every document, vector index, and chat thread is scoped strictly to your authenticated account and served only over protected JWT-authenticated endpoints.",
   },
 ];
 
-/* ─────────────────────────────────────────
-   FAQ ITEM
-───────────────────────────────────────── */
 const FaqItem = ({ q, a }: { q: string; a: string }) => {
   const [open, setOpen] = useState(false);
   return (
-    <div className={cn("border rounded-xl transition-all duration-300 overflow-hidden", open ? "bg-zinc-900/50 border-purple-500/30" : "bg-zinc-900/20 border-white/5 hover:border-white/10")}>
-      <button onClick={() => setOpen(!open)} className="flex items-center justify-between w-full px-6 py-5 text-left gap-4">
-        <span className={cn("font-medium transition-colors text-base", open ? "text-white" : "text-zinc-300")}>{q}</span>
-        <ChevronDown className={cn("w-5 h-5 text-zinc-500 flex-shrink-0 transition-transform duration-300", open && "rotate-180 text-purple-400")} />
+    <div
+      className={cn(
+        "border rounded-xl transition-colors overflow-hidden",
+        open
+          ? "bg-zinc-900/90 border-violet-500/40"
+          : "bg-zinc-900/40 border-zinc-800 hover:border-zinc-700"
+      )}
+    >
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="flex items-center justify-between w-full px-5 sm:px-6 py-4 sm:py-5 text-left gap-4 cursor-pointer"
+      >
+        <span className="font-medium text-sm sm:text-base text-zinc-100">
+          {q}
+        </span>
+        <ChevronDown
+          className={cn(
+            "w-5 h-5 text-zinc-400 shrink-0 transition-transform duration-200",
+            open && "rotate-180 text-violet-400"
+          )}
+        />
       </button>
-      <div className={cn("overflow-hidden transition-all duration-300 ease-in-out", open ? "max-h-48 opacity-100" : "max-h-0 opacity-0")}>
-        <p className="px-6 pb-5 text-zinc-400 leading-relaxed text-sm">{a}</p>
-      </div>
+      {open && (
+        <div className="px-5 sm:px-6 pb-5 pt-0">
+          <p className="text-sm sm:text-[15px] text-zinc-300 leading-relaxed">
+            {a}
+          </p>
+        </div>
+      )}
     </div>
   );
 };
 
-/* ─────────────────────────────────────────
-   MAIN PAGE
-───────────────────────────────────────── */
 const LandingPage = () => {
   const navigate = useNavigate();
+  const [previewTab, setPreviewTab] = useState<"docs" | "voice">("docs");
+  const [contactForm, setContactForm] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    message: "",
+  });
+  const [contactSubmitted, setContactSubmitted] = useState(false);
+
+  const handleContactSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!contactForm.email.trim() || !contactForm.message.trim()) return;
+    setContactSubmitted(true);
+  };
 
   return (
-    <div className="min-h-screen bg-[#050508] text-white font-sans overflow-x-hidden selection:bg-purple-500/30 selection:text-purple-100">
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 font-sans overflow-x-hidden selection:bg-violet-500/30 selection:text-violet-100">
       <Navbar />
 
-      {/* ── HERO ────────────────────────────── */}
-      <section className="relative min-h-screen flex items-center pt-20 pb-20 overflow-hidden">
-        {/* Background glows */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-purple-600/15 rounded-full blur-[140px] pointer-events-none" />
-        <div className="absolute top-1/2 right-0 w-[400px] h-[400px] bg-blue-600/8 rounded-full blur-[120px] pointer-events-none" />
+      {/* ── HERO ────────────────────────────────────────────────── */}
+      <section className="relative pt-24 pb-16 sm:pt-28 sm:pb-20 lg:pt-32 lg:pb-24 border-b border-zinc-900">
+        {/* Subtle architectural grid */}
+        <div
+          className="absolute inset-0 opacity-[0.04] pointer-events-none"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, rgba(255,255,255,0.2) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.2) 1px, transparent 1px)",
+            backgroundSize: "48px 48px",
+          }}
+        />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-72 bg-violet-600/10 blur-[120px] pointer-events-none" />
 
-        <div className="container mx-auto px-6 relative z-10">
-          <div className="max-w-4xl mx-auto text-center">
-            {/* Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-8 backdrop-blur-md">
-              <div className="flex">
-                {[...Array(5)].map((_, i) => <Star key={i} className="w-3 h-3 fill-yellow-400 text-yellow-400" />)}
-              </div>
-              <span className="text-sm text-zinc-300">Trusted by <span className="text-purple-300 font-semibold">500+</span> professionals</span>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="max-w-3xl mx-auto text-center">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-xs sm:text-sm text-zinc-200 mb-6">
+              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              <span>Doc Analyzer &amp; Voice Studio — Live in One Workspace</span>
             </div>
 
-            {/* Headline */}
-            <h1 className="text-5xl md:text-7xl lg:text-[5.5rem] font-bold leading-[1.05] tracking-tight mb-6">
-              One Platform.
+            <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.12] mb-5">
+              Read Documents Faster.
               <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-violet-300 to-blue-400">
-                Three AI Superpowers.
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-indigo-300 to-sky-400">
+                Turn Text Into Natural Speech.
               </span>
             </h1>
 
-            <p className="text-lg md:text-xl text-zinc-400 max-w-2xl mx-auto mb-10 leading-relaxed">
-              Analyze documents, generate realistic speech, and chat with AI — all in one seamless workspace. No juggling between apps.
+            <p className="text-base sm:text-lg text-zinc-300 max-w-2xl mx-auto mb-8 leading-relaxed">
+              JanshoAI brings cited AI document analysis and bilingual neural text-to-speech together in one fast, private workspace built for real daily workflows.
             </p>
 
-            {/* CTAs */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-10">
               <Button
                 size="lg"
-                className="rounded-full bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white h-13 px-8 text-base font-semibold shadow-2xl shadow-purple-500/30 hover:shadow-purple-500/50 transition-all duration-300 hover:scale-105 active:scale-95 group"
+                className="w-full sm:w-auto rounded-lg bg-violet-600 hover:bg-violet-500 text-white h-11 px-6 text-sm sm:text-base font-semibold shadow-sm transition-colors gap-2"
                 onClick={() => navigate("/register")}
               >
-                <Sparkles className="mr-2 w-4 h-4" />
-                Start for Free
-                <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                Open Free Workspace
+                <ArrowRight className="w-4 h-4" />
               </Button>
               <Button
                 variant="outline"
                 size="lg"
-                className="rounded-full border-zinc-700 bg-transparent text-white hover:bg-white/5 h-13 px-8 text-base transition-all hover:border-zinc-500"
-                onClick={() => { const el = document.getElementById("features"); el?.scrollIntoView({ behavior: "smooth" }); }}
+                className="w-full sm:w-auto rounded-lg border-zinc-700 bg-zinc-900/60 text-zinc-100 hover:bg-zinc-800 hover:text-white h-11 px-6 text-sm sm:text-base font-medium"
+                onClick={() => {
+                  const el = document.getElementById("product");
+                  el?.scrollIntoView({ behavior: "smooth" });
+                }}
               >
-                See How It Works
+                Explore Capabilities
               </Button>
             </div>
 
-            {/* Stats */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-2xl mx-auto">
-              {[["1K+", "Active Users"], ["1M+", "Words Processed"], ["99.9%", "Uptime"], ["20+", "AI Voices"]].map(([val, label]) => (
-                <div key={label} className="text-center">
-                  <div className="text-2xl font-bold text-white">{val}</div>
-                  <div className="text-xs text-zinc-500 uppercase tracking-wider mt-0.5">{label}</div>
-                </div>
-              ))}
+            {/* Trust / capability strip */}
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-sm text-zinc-400">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                Free forever tier
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-sky-400" />
+                JWT-protected private files
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Zap className="w-4 h-4 text-violet-400" />
+                Streaming RAG citations
+              </span>
             </div>
           </div>
 
-          {/* Hero visual */}
-          <div className="mt-20 relative mx-auto max-w-5xl">
-            <div className="absolute inset-0 bg-purple-600/10 rounded-3xl blur-2xl scale-95 -z-10" />
-            <div className="rounded-2xl border border-white/10 bg-[#0A0A10] overflow-hidden shadow-2xl">
-              {/* Window bar */}
-              <div className="flex items-center gap-2 px-5 py-3.5 border-b border-white/5 bg-white/[0.02]">
-                <div className="w-3 h-3 rounded-full bg-red-500/50" />
-                <div className="w-3 h-3 rounded-full bg-yellow-500/50" />
-                <div className="w-3 h-3 rounded-full bg-green-500/50" />
-                <div className="flex-1 mx-4">
-                  <div className="h-5 bg-white/5 rounded-md max-w-xs mx-auto flex items-center justify-center">
-                    <span className="text-xs text-zinc-600">app.janshoai.com</span>
-                  </div>
+          {/* ── INTERACTIVE PRODUCT WORKSPACE PREVIEW ── */}
+          <div className="mt-12 sm:mt-16 max-w-5xl mx-auto">
+            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/80 shadow-2xl shadow-black/50 overflow-hidden">
+              {/* Top Window Header */}
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-zinc-800 bg-zinc-950/80">
+                <div className="flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
+                  <span className="ml-2 font-mono text-xs text-zinc-400 hidden sm:inline">
+                    janshoai.vercel.app/workspace
+                  </span>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <img src={LogoImage} alt="JanshoAI" className="h-5 md:h-6 w-auto object-contain" />
+
+                <div className="inline-flex items-center gap-1 bg-zinc-900 p-1 rounded-lg border border-zinc-800">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewTab("docs")}
+                    className={cn(
+                      "flex items-center gap-1.5 px-3 py-1 rounded-md text-xs sm:text-sm font-medium transition-colors cursor-pointer",
+                      previewTab === "docs"
+                        ? "bg-zinc-800 text-white"
+                        : "text-zinc-400 hover:text-zinc-200"
+                    )}
+                  >
+                    <FileText className="w-3.5 h-3.5 text-sky-400" />
+                    Doc Analyzer
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewTab("voice")}
+                    className={cn(
+                      "flex items-center gap-1.5 px-3 py-1 rounded-md text-xs sm:text-sm font-medium transition-colors cursor-pointer",
+                      previewTab === "voice"
+                        ? "bg-zinc-800 text-white"
+                        : "text-zinc-400 hover:text-zinc-200"
+                    )}
+                  >
+                    <Mic className="w-3.5 h-3.5 text-violet-400" />
+                    Voice Studio
+                  </button>
                 </div>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 p-6 md:p-8">
-                {features.map((f) => {
-                  const Icon = f.icon;
-                  return (
-                    <div key={f.title} className={cn("rounded-xl border p-5 group hover:scale-[1.02] transition-all duration-300", f.iconBg)}>
-                      <div className={cn("w-10 h-10 rounded-lg flex items-center justify-center mb-3", f.iconBg)}>
-                        <Icon className={cn("w-5 h-5", f.iconColor)} />
+
+              {/* Preview Body */}
+              {previewTab === "docs" ? (
+                <div className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-zinc-800 text-left">
+                  {/* Left: Document Insights */}
+                  <div className="md:col-span-6 p-5 sm:p-6 space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
+                          <FileText className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-white truncate">
+                            Q4_Architecture_Spec.pdf
+                          </p>
+                          <p className="text-xs text-zinc-400">
+                            1.42 MB · 14 pages · Ready
+                          </p>
+                        </div>
                       </div>
-                      <h4 className="text-white font-semibold mb-1.5 text-sm">{f.title}</h4>
-                      <div className="space-y-1.5">
-                        <div className="h-1.5 bg-white/10 rounded-full w-full" />
-                        <div className="h-1.5 bg-white/5 rounded-full w-3/4" />
-                        <div className="h-1.5 bg-white/5 rounded-full w-1/2" />
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+                        Indexed
+                      </span>
+                    </div>
+
+                    <div className="rounded-xl bg-zinc-950/70 border border-zinc-800 p-4 space-y-2">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-sky-400">
+                        Executive Summary
+                      </p>
+                      <p className="text-sm text-zinc-300 leading-relaxed">
+                        Outlines the serverless RAG ingestion pipeline using 768-dimensional semantic vectors, page-aware chunking, and strict latency budgets.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {["Serverless RAG", "Latency SLA", "Vector Search", "Security"].map(
+                        (tag) => (
+                          <span
+                            key={tag}
+                            className="px-2.5 py-1 rounded-md bg-zinc-800/80 border border-zinc-700 text-xs text-zinc-200"
+                          >
+                            {tag}
+                          </span>
+                        )
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Right: Cited RAG Q&A */}
+                  <div className="md:col-span-6 p-5 sm:p-6 bg-zinc-950/40 flex flex-col justify-between gap-4">
+                    <div className="space-y-3">
+                      <div className="flex justify-end">
+                        <div className="bg-violet-600 text-white text-sm px-3.5 py-2 rounded-xl rounded-tr-sm max-w-[85%]">
+                          What is the target API p95 latency and chunk size?
+                        </div>
+                      </div>
+
+                      <div className="bg-zinc-900 border border-zinc-800 rounded-xl rounded-tl-sm p-3.5 space-y-2.5">
+                        <p className="text-sm text-zinc-200 leading-relaxed">
+                          The specification targets a <strong className="text-white">140ms p95 API latency</strong> and uses <strong className="text-white">1,100-character semantic chunks</strong> with 180-character overlap for retrieval <span className="text-sky-400 font-mono text-xs">[Page 4]</span>.
+                        </p>
+                        <div className="flex items-center gap-2 pt-1.5 border-t border-zinc-800">
+                          <BookOpen className="w-3.5 h-3.5 text-zinc-400" />
+                          <span className="px-2 py-0.5 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs">
+                            Page 4 · 94% match
+                          </span>
+                          <span className="px-2 py-0.5 rounded-full bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs">
+                            Page 6 · 88% match
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  );
-                })}
-              </div>
+
+                    <div className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-900/70 px-3.5 py-2.5 text-xs text-zinc-400">
+                      <span>Ask a follow-up question about this document...</span>
+                      <span className="px-2 py-0.5 rounded bg-violet-600 text-white font-medium">
+                        Send
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-zinc-800 text-left">
+                  <div className="md:col-span-7 p-5 sm:p-6 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold text-white">
+                        Script Editor
+                      </span>
+                      <span className="text-xs text-zinc-400">
+                        English &amp; हिन्दी supported
+                      </span>
+                    </div>
+                    <div className="rounded-xl bg-zinc-950/70 border border-zinc-800 p-4 text-sm text-zinc-200 leading-relaxed">
+                      "Welcome to JanshoAI Voice Studio. Generate natural bilingual narration in seconds and export studio-ready WAV audio."
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {["Aria (Clear)", "Rohan (Warm)", "Kavya (Expressive)"].map(
+                        (v, i) => (
+                          <span
+                            key={v}
+                            className={cn(
+                              "px-3 py-1.5 rounded-lg text-xs font-medium border",
+                              i === 0
+                                ? "bg-violet-500/15 border-violet-500/40 text-violet-200"
+                                : "bg-zinc-900 border-zinc-800 text-zinc-300"
+                            )}
+                          >
+                            {v}
+                          </span>
+                        )
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="md:col-span-5 p-5 sm:p-6 bg-zinc-950/40 flex flex-col justify-between gap-4">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold text-white flex items-center gap-2">
+                        <Volume2 className="w-4 h-4 text-violet-400" />
+                        Audio Output
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full text-xs bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                        24kHz WAV
+                      </span>
+                    </div>
+
+                    <div className="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-full bg-violet-600 flex items-center justify-center text-white shrink-0">
+                        <Play className="w-4 h-4 fill-white ml-0.5" />
+                      </div>
+                      <div className="flex-1 flex items-center gap-1 h-8">
+                        {[40, 70, 55, 90, 65, 85, 45, 75, 95, 60, 50, 80, 55, 70, 40].map(
+                          (h, idx) => (
+                            <div
+                              key={idx}
+                              className="flex-1 rounded-full bg-violet-400/70"
+                              style={{ height: `${h}%` }}
+                            />
+                          )
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="text-xs text-zinc-400 flex items-center justify-between">
+                      <span>Speed: Normal (1.0x)</span>
+                      <span>Pitch: Balanced</span>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── FEATURES ────────────────────────── */}
-      <section id="features" className="py-28 relative">
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-        <div className="container mx-auto px-6">
-          <div className="text-center mb-20">
-            <div className="inline-flex items-center px-3 py-1 rounded-full border border-purple-500/30 bg-purple-500/10 text-purple-300 text-xs font-semibold uppercase tracking-wider mb-5">
-              Features
-            </div>
-            <h2 className="text-3xl md:text-5xl font-bold text-white mb-4">
-              Everything you need, <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400">nothing you don't</span>
+      {/* ── CAPABILITIES ────────────────────────────────────────── */}
+      <section id="product" className="py-16 sm:py-24 border-b border-zinc-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mb-12 sm:mb-14">
+            <p className="text-xs font-semibold uppercase tracking-widest text-violet-400 mb-2.5">
+              Platform Suite
+            </p>
+            <h2 className="font-display text-2xl sm:text-4xl font-bold text-white tracking-tight mb-3">
+              Focused tools built for real output
             </h2>
-            <p className="text-zinc-400 max-w-xl mx-auto">Three production-grade AI tools working in harmony, so you stay in flow.</p>
+            <p className="text-base text-zinc-300 leading-relaxed">
+              No cluttered dashboards or bloated menus. Upload documents for grounded answers or synthesize clean voiceovers in one place.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {features.map((f, i) => {
-              const Icon = f.icon;
+            {capabilities.map((item) => {
+              const Icon = item.icon;
               return (
-                <div key={i} className={cn("relative rounded-2xl border p-7 group hover:-translate-y-1 transition-all duration-300", f.iconBg)}>
-                  <div className={cn("absolute top-0 right-0 w-32 h-32 rounded-full blur-3xl opacity-20 pointer-events-none", f.glow)} />
-                  <div className={cn("w-12 h-12 rounded-xl border flex items-center justify-center mb-5", f.iconBg)}>
-                    <Icon className={cn("w-6 h-6", f.iconColor)} />
+                <div
+                  key={item.title}
+                  className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6 sm:p-7 flex flex-col justify-between hover:border-zinc-700 transition-colors"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-5">
+                      <div
+                        className={cn(
+                          "w-11 h-11 rounded-xl border flex items-center justify-center",
+                          item.iconBox
+                        )}
+                      >
+                        <Icon className={cn("w-5 h-5", item.accent)} />
+                      </div>
+                      <span
+                        className={cn(
+                          "px-2.5 py-0.5 rounded-full text-xs font-medium border",
+                          item.statusStyle
+                        )}
+                      >
+                        {item.status}
+                      </span>
+                    </div>
+
+                    <h3 className="font-display text-lg sm:text-xl font-bold text-white mb-2.5">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm sm:text-[15px] text-zinc-300 leading-relaxed mb-5">
+                      {item.description}
+                    </p>
                   </div>
-                  <h3 className="text-xl font-bold text-white mb-3">{f.title}</h3>
-                  <p className="text-zinc-400 text-sm leading-relaxed mb-5">{f.description}</p>
-                  <ul className="space-y-2.5">
-                    {f.points.map((p, j) => (
-                      <li key={j} className="flex items-center gap-2.5 text-sm text-zinc-300">
-                        <CheckCircle2 className={cn("w-4 h-4 flex-shrink-0", f.checkColor)} />
-                        {p}
+
+                  <ul className="space-y-2.5 pt-4 border-t border-zinc-800/80">
+                    {item.points.map((pt) => (
+                      <li
+                        key={pt}
+                        className="flex items-start gap-2.5 text-sm text-zinc-200"
+                      >
+                        <CheckCircle2
+                          className={cn("w-4 h-4 shrink-0 mt-0.5", item.accent)}
+                        />
+                        <span>{pt}</span>
                       </li>
                     ))}
                   </ul>
@@ -288,259 +518,446 @@ const LandingPage = () => {
               );
             })}
           </div>
+        </div>
+      </section>
 
-          {/* How it works strip */}
-          <div className="mt-20 grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+      {/* ── WORKFLOW ────────────────────────────────────────────── */}
+      <section id="workflow" className="py-16 sm:py-24 border-b border-zinc-900 bg-zinc-900/20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mb-12">
+            <p className="text-xs font-semibold uppercase tracking-widest text-sky-400 mb-2.5">
+              How It Works
+            </p>
+            <h2 className="font-display text-2xl sm:text-4xl font-bold text-white tracking-tight mb-3">
+              From raw file to verified answers in seconds
+            </h2>
+            <p className="text-base text-zinc-300">
+              Engineered to run smoothly across desktop and mobile without setup friction.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
-              { n: "01", t: "Upload or Type", d: "Drop your document or type your text directly into the workspace." },
-              { n: "02", t: "Choose Your Tool", d: "Select Doc Analyzer, Voice Generator, or AI Assistant based on your need." },
-              { n: "03", t: "Get Results Instantly", d: "Receive cited answers, downloadable audio, or AI-crafted content in seconds." },
+              {
+                step: "01",
+                title: "Upload or Paste Script",
+                desc: "Drop PDF, DOCX, TXT, MD, CSV, or JSON files up to 2 MB, or type text directly into Voice Studio.",
+              },
+              {
+                step: "02",
+                title: "Semantic Indexing & Insights",
+                desc: "Documents are parsed page-by-page, embedded into 768-dim vectors, and summarized into structured takeaways.",
+              },
+              {
+                step: "03",
+                title: "Ask With Citations or Export",
+                desc: "Stream grounded answers backed by exact page snippets, export Markdown reports, or download studio WAV audio.",
+              },
             ].map((s) => (
-              <div key={s.n} className="p-6 rounded-2xl bg-white/[0.02] border border-white/5 hover:border-white/10 transition-colors">
-                <div className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white/20 to-white/5 mb-3">{s.n}</div>
-                <h4 className="text-white font-semibold mb-2">{s.t}</h4>
-                <p className="text-zinc-500 text-sm leading-relaxed">{s.d}</p>
+              <div
+                key={s.step}
+                className="rounded-2xl border border-zinc-800 bg-zinc-950/80 p-6 space-y-3"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-sm font-semibold text-violet-400">
+                    Step {s.step}
+                  </span>
+                  <Layers className="w-4 h-4 text-zinc-500" />
+                </div>
+                <h3 className="font-display text-lg font-semibold text-white">
+                  {s.title}
+                </h3>
+                <p className="text-sm text-zinc-300 leading-relaxed">{s.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── PRICING ─────────────────────────── */}
-      <section id="pricing" className="py-28 relative">
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-purple-600/8 rounded-full blur-[100px] pointer-events-none" />
-        <div className="container mx-auto px-6 relative z-10">
-          <div className="text-center mb-16">
-            <div className="inline-flex items-center px-3 py-1 rounded-full border border-purple-500/30 bg-purple-500/10 text-purple-300 text-xs font-semibold uppercase tracking-wider mb-5">
-              Pricing
-            </div>
-            <h2 className="text-3xl md:text-5xl font-bold text-white mb-4">
-              Start free, <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400">scale as you grow</span>
+      {/* ── PLANS ───────────────────────────────────────────────── */}
+      <section id="pricing" className="py-16 sm:py-24 border-b border-zinc-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-14">
+            <p className="text-xs font-semibold uppercase tracking-widest text-violet-400 mb-2.5">
+              Simple Access
+            </p>
+            <h2 className="font-display text-2xl sm:text-4xl font-bold text-white tracking-tight mb-3">
+              Start free, no credit card needed
             </h2>
-            <p className="text-zinc-400">No hidden fees. No credit card required.</p>
+            <p className="text-base text-zinc-300">
+              Full access to Document Analyzer and Voice Studio right after signup.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-5xl mx-auto">
-            {plans.map((plan, i) => (
-              <div key={i} className={cn("relative rounded-2xl border p-7 flex flex-col transition-all duration-300 hover:-translate-y-1", plan.highlight ? "bg-gradient-to-b from-purple-900/30 to-zinc-950 border-purple-500/40 shadow-2xl shadow-purple-500/20" : "bg-zinc-900/20 border-white/10 hover:border-white/20")}>
-                {plan.badge && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                    <span className="px-3 py-1 bg-gradient-to-r from-purple-600 to-violet-600 text-white text-xs font-bold rounded-full">{plan.badge}</span>
-                  </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+            {plans.map((plan) => (
+              <div
+                key={plan.name}
+                className={cn(
+                  "rounded-2xl border p-6 sm:p-8 flex flex-col justify-between",
+                  plan.highlight
+                    ? "bg-zinc-900/90 border-violet-500/50 shadow-xl shadow-violet-950/20"
+                    : "bg-zinc-900/40 border-zinc-800"
                 )}
-                <div className="mb-6">
-                  <h3 className="text-white font-semibold mb-1">{plan.name}</h3>
-                  <p className="text-zinc-500 text-xs mb-4">{plan.desc}</p>
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-3xl font-bold text-white">{plan.price}</span>
-                    {plan.period && <span className="text-zinc-500 text-sm">{plan.period}</span>}
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="font-display text-xl font-bold text-white">
+                      {plan.name}
+                    </h3>
+                    {plan.highlight && (
+                      <span className="px-2.5 py-0.5 rounded-full bg-violet-500/20 border border-violet-500/40 text-violet-300 text-xs font-semibold">
+                        Available Now
+                      </span>
+                    )}
                   </div>
+                  <p className="text-sm text-zinc-300 mb-5">{plan.desc}</p>
+                  <div className="flex items-baseline gap-1.5 mb-6">
+                    <span className="font-display text-3xl sm:text-4xl font-bold text-white">
+                      {plan.price}
+                    </span>
+                    {plan.period && (
+                      <span className="text-sm text-zinc-400">{plan.period}</span>
+                    )}
+                  </div>
+
+                  <ul className="space-y-3 mb-8">
+                    {plan.features.map((feat) => (
+                      <li
+                        key={feat}
+                        className="flex items-start gap-2.5 text-sm text-zinc-200"
+                      >
+                        <div className="w-5 h-5 rounded-full bg-violet-500/15 text-violet-400 flex items-center justify-center shrink-0 mt-0.5">
+                          <Check className="w-3 h-3" />
+                        </div>
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <ul className="space-y-2.5 mb-7 flex-1">
-                  {plan.features.map((feat, j) => (
-                    <li key={j} className="flex items-center gap-2.5 text-sm text-zinc-400">
-                      <div className={cn("w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0", plan.highlight ? "bg-purple-500/20 text-purple-400" : "bg-white/5 text-zinc-500")}>
-                        <Check className="w-2.5 h-2.5" />
-                      </div>
-                      {feat}
-                    </li>
-                  ))}
-                </ul>
+
                 <Button
-                  className={cn("w-full rounded-full h-10 font-medium text-sm", plan.highlight ? "bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white shadow-lg shadow-purple-500/20" : "border border-zinc-700 bg-transparent text-zinc-300 hover:bg-white/5 hover:text-white")}
-                  onClick={() => navigate(plan.highlight ? "/register" : "/contactUs")}
+                  className={cn(
+                    "w-full h-11 rounded-lg text-sm font-semibold transition-colors",
+                    plan.highlight
+                      ? "bg-violet-600 hover:bg-violet-500 text-white"
+                      : "bg-zinc-800 hover:bg-zinc-700 text-zinc-100"
+                  )}
+                  onClick={() => {
+                    if (plan.route.startsWith("/#")) {
+                      document
+                        .getElementById(plan.route.replace("/#", ""))
+                        ?.scrollIntoView({ behavior: "smooth" });
+                    } else {
+                      navigate(plan.route);
+                    }
+                  }}
                 >
                   {plan.cta}
                 </Button>
               </div>
             ))}
           </div>
-
-          <div className="mt-10 flex flex-wrap justify-center gap-8 text-zinc-600 text-sm">
-            <span className="flex items-center gap-2"><Zap className="w-4 h-4 text-yellow-500" /> Instant setup</span>
-            <span className="flex items-center gap-2"><Shield className="w-4 h-4 text-green-500" /> Bank-grade encryption</span>
-            <span className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-blue-500" /> Cancel anytime</span>
-          </div>
         </div>
       </section>
 
-      {/* ── FAQ ─────────────────────────────── */}
-      <section id="faq" className="py-28 relative">
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-        <div className="container mx-auto px-6 max-w-3xl">
-          <div className="text-center mb-14">
-            <div className="inline-flex items-center px-3 py-1 rounded-full border border-purple-500/30 bg-purple-500/10 text-purple-300 text-xs font-semibold uppercase tracking-wider mb-5">
+      {/* ── FAQ ─────────────────────────────────────────────────── */}
+      <section id="faq" className="py-16 sm:py-24 border-b border-zinc-900">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-10 sm:mb-12">
+            <p className="text-xs font-semibold uppercase tracking-widest text-violet-400 mb-2.5">
               FAQ
-            </div>
-            <h2 className="text-3xl md:text-5xl font-bold text-white mb-4">
-              Common <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400">questions</span>
+            </p>
+            <h2 className="font-display text-2xl sm:text-4xl font-bold text-white tracking-tight mb-3">
+              Common questions
             </h2>
-            <p className="text-zinc-400">Everything you need to know about JanshoAI.</p>
+            <p className="text-base text-zinc-300">
+              Everything you need to know about security, formats, and capabilities.
+            </p>
           </div>
           <div className="space-y-3">
-            {faqs.map((faq, i) => <FaqItem key={i} q={faq.q} a={faq.a} />)}
+            {faqs.map((faq) => (
+              <FaqItem key={faq.q} q={faq.q} a={faq.a} />
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ── CONTACT ─────────────────────────── */}
-      <section id="contact" className="py-28 relative">
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-        <div className="container mx-auto px-6 max-w-5xl">
-          <div className="text-center mb-14">
-            <div className="inline-flex items-center px-3 py-1 rounded-full border border-purple-500/30 bg-purple-500/10 text-purple-300 text-xs font-semibold uppercase tracking-wider mb-5">
-              Contact
-            </div>
-            <h2 className="text-3xl md:text-5xl font-bold text-white mb-4">
-              Let's <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400">get in touch</span>
-            </h2>
-            <p className="text-zinc-400">We're here to help. Message us and we'll reply within 24 hours.</p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-            {/* Info */}
-            <div className="lg:col-span-2 space-y-5">
-              {[
-                { icon: Mail, label: "Email", value: "ommistry1376@gmail.com", href: "mailto:ommistry1376@gmail.com", color: "text-purple-400", bg: "bg-purple-500/10 border-purple-500/20" },
-                { icon: Phone, label: "Phone", value: "+91 98765 43210", href: "tel:+919876543210", color: "text-blue-400", bg: "bg-blue-500/10 border-blue-500/20" },
-                { icon: MapPin, label: "Location", value: "Vadodara, Gujarat, India", href: "#", color: "text-pink-400", bg: "bg-pink-500/10 border-pink-500/20" },
-              ].map((info) => {
-                const Icon = info.icon;
-                return (
-                  <a key={info.label} href={info.href} className={cn("flex items-center gap-4 p-4 rounded-xl border transition-opacity hover:opacity-80", info.bg)}>
-                    <div className="w-10 h-10 rounded-lg bg-black/30 flex items-center justify-center flex-shrink-0">
-                      <Icon className={cn("w-5 h-5", info.color)} />
-                    </div>
-                    <div>
-                      <div className="text-xs text-zinc-500 uppercase tracking-wider">{info.label}</div>
-                      <div className="text-white text-sm font-medium">{info.value}</div>
-                    </div>
-                  </a>
-                );
-              })}
-            </div>
-
-            {/* Form */}
-            <div className="lg:col-span-3 bg-zinc-900/30 border border-white/10 rounded-2xl p-7">
-              <form className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-zinc-400">First Name</label>
-                    <input className="w-full h-11 bg-black/40 border border-white/10 text-white placeholder:text-zinc-600 rounded-xl px-4 text-sm focus:outline-none focus:border-purple-500 transition-colors" placeholder="John" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-zinc-400">Last Name</label>
-                    <input className="w-full h-11 bg-black/40 border border-white/10 text-white placeholder:text-zinc-600 rounded-xl px-4 text-sm focus:outline-none focus:border-purple-500 transition-colors" placeholder="Doe" />
-                  </div>
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-zinc-400">Email</label>
-                  <input type="email" className="w-full h-11 bg-black/40 border border-white/10 text-white placeholder:text-zinc-600 rounded-xl px-4 text-sm focus:outline-none focus:border-purple-500 transition-colors" placeholder="you@example.com" />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-zinc-400">Message</label>
-                  <textarea className="w-full min-h-[110px] bg-black/40 border border-white/10 text-white placeholder:text-zinc-600 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-purple-500 transition-colors resize-y" placeholder="How can we help?" />
-                </div>
-                <Button className="w-full h-11 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 text-white font-semibold rounded-xl shadow-lg shadow-purple-500/20 hover:shadow-purple-500/40 transition-all group">
-                  <Send className="mr-2 w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                  Send Message
-                </Button>
-              </form>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── CTA BANNER ──────────────────────── */}
-      <section className="py-24 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-t from-purple-950/50 via-transparent to-transparent pointer-events-none" />
-        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[700px] h-[300px] bg-purple-600/15 rounded-full blur-[100px] pointer-events-none" />
-        <div className="container mx-auto px-6 relative z-10 text-center">
-          <div className="max-w-3xl mx-auto bg-zinc-900/40 border border-white/10 rounded-3xl p-10 md:p-16 backdrop-blur-xl">
-            <h2 className="text-3xl md:text-5xl font-bold text-white mb-5">
-              Ready to supercharge
-              <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400">your workflow?</span>
-            </h2>
-            <p className="text-zinc-400 mb-10 max-w-lg mx-auto">Join 10,000+ professionals using JanshoAI to work smarter, faster, every day.</p>
-            <Button
-              size="lg"
-              className="rounded-full bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white h-14 px-10 text-base font-semibold shadow-2xl shadow-purple-500/30 hover:scale-105 transition-all group"
-              onClick={() => navigate("/register")}
-            >
-              <Sparkles className="mr-2 w-4 h-4" />
-              Get Started Free
-              <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </Button>
-            <p className="mt-5 text-xs text-zinc-600">No credit card required · Cancel anytime · Free forever plan</p>
-          </div>
-        </div>
-      </section>
-
-      {/* ── FOOTER ──────────────────────────── */}
-      <footer className="border-t border-white/5 bg-black">
-        <div className="container mx-auto px-6 py-14">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 mb-10">
-            {/* Brand */}
-            <div className="md:col-span-5">
-              <div className="flex items-center mb-5">
-                <img
-                  src={LogoImage}
-                  alt="JanshoAI"
-                  className="h-10 md:h-11 w-auto object-contain"
-                />
-              </div>
-              <p className="text-zinc-500 text-sm leading-relaxed max-w-xs mb-6">
-                Unified AI tools for document analysis, voice generation, and intelligent chat — built for the modern professional.
+      {/* ── CONTACT ─────────────────────────────────────────────── */}
+      <section id="contact" className="py-16 sm:py-24 border-b border-zinc-900">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-5xl mx-auto">
+            <div className="text-center mb-10 sm:mb-12">
+              <p className="text-xs font-semibold uppercase tracking-widest text-violet-400 mb-2.5">
+                Contact
               </p>
-              <div className="flex gap-3">
-                {[{ icon: Twitter, label: "Twitter" }, { icon: Github, label: "GitHub" }, { icon: Linkedin, label: "LinkedIn" }].map(({ icon: Icon, label }) => (
-                  <a key={label} href="#" aria-label={label} className="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center hover:bg-white/10 transition-colors">
-                    <Icon className="w-3.5 h-3.5 text-zinc-400" />
-                  </a>
-                ))}
-              </div>
+              <h2 className="font-display text-2xl sm:text-4xl font-bold text-white tracking-tight mb-3">
+                Get in touch
+              </h2>
+              <p className="text-base text-zinc-300">
+                Questions, feedback, or custom workspace inquiries — we reply within 24 hours.
+              </p>
             </div>
 
-            {/* Links */}
-            <div className="md:col-span-2">
-              <h4 className="text-white text-xs font-semibold uppercase tracking-wider mb-4">Product</h4>
-              <ul className="space-y-2.5 text-sm text-zinc-500">
-                {["#features", "#pricing", "#faq", "#contact"].map((href) => (
-                  <li key={href}>
-                    <button onClick={() => { const el = document.getElementById(href.replace("#", "")); el?.scrollIntoView({ behavior: "smooth" }); }} className="hover:text-white transition-colors capitalize">
-                      {href.replace("#", "")}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
+              <div className="lg:col-span-5 space-y-4">
+                {[
+                  {
+                    icon: Mail,
+                    label: "Email",
+                    value: "ommistry1376@gmail.com",
+                    href: "mailto:ommistry1376@gmail.com",
+                    color: "text-violet-400",
+                  },
+                  {
+                    icon: Clock,
+                    label: "Support Window",
+                    value: "Replies within 24 hours",
+                    href: "#contact",
+                    color: "text-sky-400",
+                  },
+                  {
+                    icon: MapPin,
+                    label: "Location",
+                    value: "Vadodara, Gujarat, India",
+                    href: "#contact",
+                    color: "text-emerald-400",
+                  },
+                ].map((info) => {
+                  const Icon = info.icon;
+                  return (
+                    <a
+                      key={info.label}
+                      href={info.href}
+                      className="flex items-center gap-4 p-4 rounded-xl border border-zinc-800 bg-zinc-900/50 hover:border-zinc-700 transition-colors"
+                    >
+                      <div className="w-10 h-10 rounded-lg bg-zinc-950 border border-zinc-800 flex items-center justify-center shrink-0">
+                        <Icon className={cn("w-5 h-5", info.color)} />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-xs font-medium text-zinc-400">
+                          {info.label}
+                        </div>
+                        <div className="text-sm font-medium text-zinc-100 truncate">
+                          {info.value}
+                        </div>
+                      </div>
+                    </a>
+                  );
+                })}
+              </div>
+
+              <div className="lg:col-span-7 bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6 sm:p-7">
+                {contactSubmitted ? (
+                  <div className="flex flex-col items-center justify-center text-center py-10 space-y-3">
+                    <div className="w-12 h-12 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+                      <CheckCircle2 className="w-6 h-6" />
+                    </div>
+                    <h3 className="font-display text-lg font-semibold text-white">
+                      Message Received
+                    </h3>
+                    <p className="text-sm text-zinc-300 max-w-sm">
+                      Thanks for reaching out. We will follow up at{" "}
+                      <span className="text-white font-medium">
+                        {contactForm.email}
+                      </span>{" "}
+                      shortly.
+                    </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-2 border-zinc-700 bg-transparent text-zinc-200 hover:bg-zinc-800"
+                      onClick={() => {
+                        setContactSubmitted(false);
+                        setContactForm({
+                          firstName: "",
+                          lastName: "",
+                          email: "",
+                          message: "",
+                        });
+                      }}
+                    >
+                      Send another message
+                    </Button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleContactSubmit} className="space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-medium text-zinc-300">
+                          First Name
+                        </label>
+                        <input
+                          value={contactForm.firstName}
+                          onChange={(e) =>
+                            setContactForm({
+                              ...contactForm,
+                              firstName: e.target.value,
+                            })
+                          }
+                          className="w-full h-11 bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-lg px-3.5 text-sm focus:outline-none focus:border-violet-500 transition-colors"
+                          placeholder="John"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-medium text-zinc-300">
+                          Last Name
+                        </label>
+                        <input
+                          value={contactForm.lastName}
+                          onChange={(e) =>
+                            setContactForm({
+                              ...contactForm,
+                              lastName: e.target.value,
+                            })
+                          }
+                          className="w-full h-11 bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-lg px-3.5 text-sm focus:outline-none focus:border-violet-500 transition-colors"
+                          placeholder="Doe"
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-medium text-zinc-300">
+                        Email *
+                      </label>
+                      <input
+                        required
+                        type="email"
+                        value={contactForm.email}
+                        onChange={(e) =>
+                          setContactForm({
+                            ...contactForm,
+                            email: e.target.value,
+                          })
+                        }
+                        className="w-full h-11 bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-lg px-3.5 text-sm focus:outline-none focus:border-violet-500 transition-colors"
+                        placeholder="you@example.com"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-medium text-zinc-300">
+                        Message *
+                      </label>
+                      <textarea
+                        required
+                        value={contactForm.message}
+                        onChange={(e) =>
+                          setContactForm({
+                            ...contactForm,
+                            message: e.target.value,
+                          })
+                        }
+                        className="w-full min-h-[110px] bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-lg px-3.5 py-3 text-sm focus:outline-none focus:border-violet-500 transition-colors resize-y"
+                        placeholder="Tell us how we can help..."
+                      />
+                    </div>
+                    <Button
+                      type="submit"
+                      className="w-full h-11 bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold rounded-lg gap-2 transition-colors"
+                    >
+                      <Send className="w-4 h-4" />
+                      Send Message
+                    </Button>
+                  </form>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── FOOTER ──────────────────────────────────────────────── */}
+      <footer className="bg-zinc-950">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 sm:gap-10 mb-10">
+            <div className="lg:col-span-5">
+              <img
+                src={LogoImage}
+                alt="JanshoAI"
+                className="h-9 sm:h-10 w-auto object-contain mb-4"
+              />
+              <p className="text-sm text-zinc-400 leading-relaxed max-w-sm">
+                Unified AI document analysis and bilingual voice studio — built for speed, clarity, and privacy.
+              </p>
+            </div>
+
+            <div className="lg:col-span-2">
+              <h4 className="text-zinc-100 text-xs font-semibold uppercase tracking-wider mb-3.5">
+                Platform
+              </h4>
+              <ul className="space-y-2.5 text-sm text-zinc-400">
+                {[
+                  { label: "Product", id: "product" },
+                  { label: "Workflow", id: "workflow" },
+                  { label: "Plans", id: "pricing" },
+                  { label: "FAQ", id: "faq" },
+                ].map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        document
+                          .getElementById(item.id)
+                          ?.scrollIntoView({ behavior: "smooth" })
+                      }
+                      className="hover:text-white transition-colors cursor-pointer"
+                    >
+                      {item.label}
                     </button>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="md:col-span-2">
-              <h4 className="text-white text-xs font-semibold uppercase tracking-wider mb-4">Legal</h4>
-              <ul className="space-y-2.5 text-sm text-zinc-500">
-                {["Privacy Policy", "Terms of Service", "Cookie Policy"].map((l) => (
-                  <li key={l}><a href="#" className="hover:text-white transition-colors">{l}</a></li>
-                ))}
+            <div className="lg:col-span-2">
+              <h4 className="text-zinc-100 text-xs font-semibold uppercase tracking-wider mb-3.5">
+                Access
+              </h4>
+              <ul className="space-y-2.5 text-sm text-zinc-400">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/login")}
+                    className="hover:text-white transition-colors cursor-pointer"
+                  >
+                    Sign in
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/register")}
+                    className="hover:text-white transition-colors cursor-pointer"
+                  >
+                    Create account
+                  </button>
+                </li>
               </ul>
             </div>
 
-            <div className="md:col-span-3">
-              <h4 className="text-white text-xs font-semibold uppercase tracking-wider mb-4">Contact</h4>
-              <ul className="space-y-2 text-sm text-zinc-500">
-                <li><a href="mailto:ommistry1376@gmail.com" className="hover:text-white transition-colors break-all">ommistry1376@gmail.com</a></li>
+            <div className="lg:col-span-3">
+              <h4 className="text-zinc-100 text-xs font-semibold uppercase tracking-wider mb-3.5">
+                Contact
+              </h4>
+              <ul className="space-y-2.5 text-sm text-zinc-400">
+                <li>
+                  <a
+                    href="mailto:ommistry1376@gmail.com"
+                    className="hover:text-white transition-colors break-all"
+                  >
+                    ommistry1376@gmail.com
+                  </a>
+                </li>
                 <li>Vadodara, Gujarat, India</li>
               </ul>
             </div>
           </div>
 
-          <div className="border-t border-white/5 pt-7 flex flex-col md:flex-row justify-between items-center gap-3 text-xs text-zinc-600">
-            <span>&copy; {new Date().getFullYear()} JanshoAI. All rights reserved. Made with ❤️ in India.</span>
-            <div className="flex gap-5">
-              <a href="#" className="hover:text-white transition-colors">Privacy</a>
-              <a href="#" className="hover:text-white transition-colors">Terms</a>
-            </div>
+          <div className="border-t border-zinc-900 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs sm:text-sm text-zinc-400">
+            <span>
+              &copy; {new Date().getFullYear()} JanshoAI. All rights reserved.
+            </span>
+            <span>Built in India</span>
           </div>
         </div>
       </footer>
