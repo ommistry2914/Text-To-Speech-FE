@@ -1,7 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   Mail,
   MapPin,
@@ -10,212 +20,297 @@ import {
   CheckCircle2,
   FileText,
   Bot,
-  Sparkles,
+  Mic,
+  Loader2,
+  Headphones,
 } from "lucide-react";
+import { toast } from "sonner";
 import { useAppSelector } from "@/slice/hook";
+import { submitContactApi } from "@/service/assistant.service";
+
+const SUBJECT_OPTIONS = [
+  "General Inquiry",
+  "Technical Support",
+  "Plan Upgrade",
+  "Feature Request",
+  "Feedback",
+];
 
 export default function DashboardContact() {
   const user = useAppSelector((state) => state.auth.user);
+  const [searchParams] = useSearchParams();
+  const defaultName =
+    [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim() || "";
+
   const [formData, setFormData] = useState({
-    name: user?.name || "",
+    name: defaultName,
     email: user?.email || "",
-    subject: "",
+    subject: searchParams.get("subject") || "General Inquiry",
     message: "",
   });
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    const paramSubject = searchParams.get("subject");
+    if (paramSubject) {
+      setFormData((prev) => ({ ...prev, subject: paramSubject }));
+    }
+  }, [searchParams]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.email || !formData.message) return;
-    setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
+    if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
+      toast.error("Please fill in your name, email, and message.");
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      await submitContactApi(formData);
       setSubmitted(true);
-    }, 700);
+      toast.success("Message sent successfully!");
+    } catch {
+      toast.error("Could not submit your message. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8 py-2">
+    <div className="max-w-6xl mx-auto space-y-6">
       {/* Header */}
-      <div>
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 text-xs font-semibold mb-3 border border-purple-500/20">
-          <Sparkles className="w-3.5 h-3.5" />
-          Support & Early Access
+      <div className="flex items-start gap-3">
+        <div className="w-11 h-11 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+          <Mail className="w-5 h-5" />
         </div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-          Contact Us
-        </h1>
-        <p className="text-muted-foreground text-sm mt-1 max-w-2xl">
-          Have questions, feedback, or need early access to upcoming features? Our team is here to assist you.
-        </p>
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            Contact Us
+          </h1>
+          <p className="text-sm sm:text-base text-muted-foreground mt-0.5">
+            Have a question, feedback, or need support? Our team is ready to help.
+          </p>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Contact Info & Early Access notice */}
-        <div className="lg:col-span-5 space-y-4">
-          {/* Contact Details Card */}
-          <div className="p-5 rounded-2xl border border-border bg-card shadow-sm space-y-4">
-            <h2 className="text-base font-semibold text-card-foreground">
-              Direct Contact
-            </h2>
+        {/* Form Card */}
+        <div className="lg:col-span-7">
+          <Card className="border-border bg-card h-full flex flex-col">
+            <CardHeader>
+              <CardTitle className="font-display text-lg">
+                Send a Message
+              </CardTitle>
+              <p className="text-sm text-muted-foreground">
+                Fill in the form below and we will reply to your email.
+              </p>
+            </CardHeader>
 
-            <div className="space-y-3">
+            <CardContent className="flex-1 flex flex-col">
+              {submitted ? (
+                <div className="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-4">
+                  <div className="w-14 h-14 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center border border-emerald-500/20">
+                    <CheckCircle2 className="w-7 h-7" />
+                  </div>
+                  <h2 className="font-display text-xl font-semibold text-foreground">
+                    Message Sent Successfully!
+                  </h2>
+                  <p className="text-sm text-muted-foreground max-w-sm">
+                    Thank you for reaching out. We have recorded your inquiry and will respond to{" "}
+                    <span className="font-medium text-foreground">
+                      {formData.email}
+                    </span>{" "}
+                    within 24 hours.
+                  </p>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setSubmitted(false);
+                      setFormData((prev) => ({ ...prev, message: "" }));
+                    }}
+                    className="rounded-xl mt-2"
+                  >
+                    Send another message
+                  </Button>
+                </div>
+              ) : (
+                <form
+                  onSubmit={handleSubmit}
+                  className="space-y-4 flex-1 flex flex-col"
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="contact-name" className="text-sm">
+                        Full Name *
+                      </Label>
+                      <Input
+                        id="contact-name"
+                        required
+                        value={formData.name}
+                        onChange={(e) =>
+                          setFormData({ ...formData, name: e.target.value })
+                        }
+                        placeholder="Enter your name"
+                        className="h-10 rounded-xl"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="contact-email" className="text-sm">
+                        Email Address *
+                      </Label>
+                      <Input
+                        id="contact-email"
+                        required
+                        type="email"
+                        value={formData.email}
+                        onChange={(e) =>
+                          setFormData({ ...formData, email: e.target.value })
+                        }
+                        placeholder="you@example.com"
+                        className="h-10 rounded-xl"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label className="text-sm">Subject</Label>
+                    <Select
+                      value={
+                        SUBJECT_OPTIONS.includes(formData.subject)
+                          ? formData.subject
+                          : "Plan Upgrade"
+                      }
+                      onValueChange={(val) =>
+                        setFormData({ ...formData, subject: val })
+                      }
+                    >
+                      <SelectTrigger className="w-full h-10 rounded-xl">
+                        <SelectValue placeholder="Select a subject" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {SUBJECT_OPTIONS.map((opt) => (
+                          <SelectItem key={opt} value={opt}>
+                            {opt}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-1.5 flex-1 flex flex-col">
+                    <Label htmlFor="contact-message" className="text-sm">
+                      Message *
+                    </Label>
+                    <Textarea
+                      id="contact-message"
+                      required
+                      rows={5}
+                      value={formData.message}
+                      onChange={(e) =>
+                        setFormData({ ...formData, message: e.target.value })
+                      }
+                      placeholder="Write your message..."
+                      className="resize-none flex-1 min-h-[130px] rounded-xl"
+                    />
+                  </div>
+
+                  <Button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="w-full h-11 rounded-xl font-semibold gap-2"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Sending...
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-4 h-4" />
+                        Send Message
+                      </>
+                    )}
+                  </Button>
+                </form>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Right Info Column */}
+        <div className="lg:col-span-5 space-y-4">
+          <Card className="border-border bg-card">
+            <CardHeader className="pb-3">
+              <CardTitle className="font-display text-base flex items-center gap-2">
+                <Headphones className="w-4 h-4 text-primary" />
+                Other Ways to Reach Us
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
               <a
                 href="mailto:ommistry1376@gmail.com"
-                className="flex items-start gap-3 p-3 rounded-xl bg-accent/40 hover:bg-accent transition-colors group"
+                className="flex items-start gap-3 p-3.5 rounded-xl bg-accent/40 hover:bg-accent transition-colors"
               >
-                <div className="w-9 h-9 rounded-lg bg-purple-500/15 border border-purple-500/20 flex items-center justify-center flex-shrink-0 text-purple-600 dark:text-purple-400">
+                <div className="w-9 h-9 rounded-lg bg-primary/15 border border-primary/25 flex items-center justify-center shrink-0 text-primary">
                   <Mail className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs text-muted-foreground">Email us directly</p>
-                  <p className="text-xs sm:text-sm font-medium text-foreground truncate group-hover:text-purple-600 dark:group-hover:text-purple-400">
+                  <p className="text-xs text-muted-foreground">Email</p>
+                  <p className="text-sm font-medium text-foreground truncate">
                     ommistry1376@gmail.com
                   </p>
                 </div>
               </a>
 
-              <div className="flex items-start gap-3 p-3 rounded-xl bg-accent/40">
-                <div className="w-9 h-9 rounded-lg bg-blue-500/15 border border-blue-500/20 flex items-center justify-center flex-shrink-0 text-blue-600 dark:text-blue-400">
-                  <MapPin className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Location</p>
-                  <p className="text-xs sm:text-sm font-medium text-foreground">
-                    Vadodara, Gujarat, India
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 p-3 rounded-xl bg-accent/40">
-                <div className="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/20 flex items-center justify-center flex-shrink-0 text-emerald-600 dark:text-emerald-400">
+              <div className="flex items-start gap-3 p-3.5 rounded-xl bg-accent/40">
+                <div className="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center shrink-0 text-emerald-500">
                   <Clock className="w-4 h-4" />
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">Response time</p>
-                  <p className="text-xs sm:text-sm font-medium text-foreground">
+                  <p className="text-xs text-muted-foreground">Response Time</p>
+                  <p className="text-sm font-medium text-foreground">
                     Usually within 24 hours
                   </p>
                 </div>
               </div>
-            </div>
-          </div>
 
-          {/* Upcoming Features Early Access Info */}
-          <div className="p-5 rounded-2xl border border-purple-500/25 bg-gradient-to-br from-purple-500/5 via-transparent to-blue-500/5 shadow-sm space-y-3">
-            <h3 className="text-sm sm:text-base font-semibold text-foreground flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-purple-500" />
-              Platform Tools &amp; Roadmap
-            </h3>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              <strong>Document Analyzer</strong> and <strong>Voice Studio</strong> are now live! Need higher limits or early access to the upcoming <strong>AI Chat Assistant</strong>? Drop us a message.
-            </p>
-            <div className="flex flex-col gap-2 pt-1">
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-foreground/90">
-                <FileText className="w-4 h-4 text-blue-500" />
-                <span>Document Analyzer — Live (PDF &amp; Doc Q&amp;A)</span>
+              <div className="flex items-start gap-3 p-3.5 rounded-xl bg-accent/40">
+                <div className="w-9 h-9 rounded-lg bg-sky-500/15 border border-sky-500/25 flex items-center justify-center shrink-0 text-sky-500">
+                  <MapPin className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">Location</p>
+                  <p className="text-sm font-medium text-foreground">
+                    Vadodara, Gujarat, India
+                  </p>
+                </div>
               </div>
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-foreground/90">
-                <Bot className="w-4 h-4 text-pink-500" />
-                <span>AI Chat Assistant — Coming Soon</span>
+            </CardContent>
+          </Card>
+
+          <Card className="border-primary/25 bg-gradient-to-br from-primary/10 via-card to-card">
+            <CardContent className="p-5 space-y-3">
+              <h3 className="font-display text-sm sm:text-base font-semibold text-foreground">
+                Included in Your Workspace
+              </h3>
+              <div className="space-y-2.5 text-sm text-foreground/90">
+                <div className="flex items-center gap-2.5">
+                  <FileText className="w-4 h-4 text-sky-400 shrink-0" />
+                  <span>Doc Analyzer — PDF, DOCX &amp; Text Q&amp;A</span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <Bot className="w-4 h-4 text-primary shrink-0" />
+                  <span>AI Assistant — Conversational AI Workspace</span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <Mic className="w-4 h-4 text-violet-400 shrink-0" />
+                  <span>Voice Studio — Bilingual Neural Speech</span>
+                </div>
               </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Message Form */}
-        <div className="lg:col-span-7">
-          <div className="p-6 rounded-2xl border border-border bg-card shadow-sm h-full flex flex-col">
-            <h2 className="text-base font-semibold text-card-foreground mb-1">
-              Send a Message
-            </h2>
-            <p className="text-xs text-muted-foreground mb-5">
-              Fill in the form below and we will get back to you shortly.
-            </p>
-
-            {submitted ? (
-              <div className="flex-1 flex flex-col items-center justify-center text-center p-8 space-y-4">
-                <div className="w-14 h-14 rounded-full bg-emerald-500/10 text-emerald-500 flex items-center justify-center border border-emerald-500/20">
-                  <CheckCircle2 className="w-7 h-7" />
-                </div>
-                <h3 className="text-lg font-semibold text-foreground">
-                  Message Sent Successfully!
-                </h3>
-                <p className="text-xs text-muted-foreground max-w-sm">
-                  Thank you for reaching out. We have received your inquiry and will respond to{" "}
-                  <span className="font-medium text-foreground">{formData.email}</span> within 24 hours.
-                </p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setSubmitted(false);
-                    setFormData({ ...formData, subject: "", message: "" });
-                  }}
-                  className="rounded-full mt-2"
-                >
-                  Send another message
-                </Button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4 flex-1 flex flex-col">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-foreground">Your Name</label>
-                    <Input
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      placeholder="John Doe"
-                      className="h-10"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-foreground">Email Address *</label>
-                    <Input
-                      required
-                      type="email"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      placeholder="you@example.com"
-                      className="h-10"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-foreground">Subject</label>
-                  <Input
-                    value={formData.subject}
-                    onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                    placeholder="e.g., Feature inquiry, Early access to Docs Analyzer"
-                    className="h-10"
-                  />
-                </div>
-
-                <div className="space-y-1.5 flex-1 flex flex-col">
-                  <label className="text-xs font-medium text-foreground">Message *</label>
-                  <Textarea
-                    required
-                    rows={4}
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    placeholder="How can we help you?"
-                    className="resize-none flex-1 min-h-[120px]"
-                  />
-                </div>
-
-                <Button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full sm:w-auto bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white rounded-xl shadow-md gap-2"
-                >
-                  <Send className="w-4 h-4" />
-                  {isSubmitting ? "Sending..." : "Send Message"}
-                </Button>
-              </form>
-            )}
-          </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

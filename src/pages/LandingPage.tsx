@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
+import { submitContactApi } from "@/service/assistant.service";
 import {
   ArrowRight,
   FileText,
@@ -57,17 +62,17 @@ const capabilities = [
   },
   {
     icon: Bot,
-    status: "Roadmap",
-    statusStyle: "bg-zinc-800 text-zinc-300 border-zinc-700",
-    accent: "text-zinc-300",
-    iconBox: "bg-zinc-800/80 border-zinc-700",
-    title: "Multi-Doc AI Assistant",
+    status: "Live",
+    statusStyle: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+    accent: "text-emerald-400",
+    iconBox: "bg-emerald-500/10 border-emerald-500/25",
+    title: "AI Assistant",
     description:
-      "Cross-document research assistant for comparing contracts, drafting briefs, and synthesizing knowledge across your entire workspace library.",
+      "Your always-on AI companion for writing emails, summarizing notes, debugging code, explaining concepts, and brainstorming.",
     points: [
-      "Cross-file comparison & synthesis",
-      "Custom workspace prompt templates",
-      "Early access available on request",
+      "Streaming real-time Markdown replies",
+      "Persistent conversation history",
+      "One-click starter prompts",
     ],
   },
 ];
@@ -171,11 +176,31 @@ const LandingPage = () => {
     message: "",
   });
   const [contactSubmitted, setContactSubmitted] = useState(false);
+  const [contactSubmitting, setContactSubmitting] = useState(false);
 
-  const handleContactSubmit = (e: React.FormEvent) => {
+  const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!contactForm.email.trim() || !contactForm.message.trim()) return;
-    setContactSubmitted(true);
+    const fullName =
+      [contactForm.firstName, contactForm.lastName]
+        .filter(Boolean)
+        .join(" ")
+        .trim() || "Website Visitor";
+    try {
+      setContactSubmitting(true);
+      await submitContactApi({
+        name: fullName,
+        email: contactForm.email.trim(),
+        subject: "Landing Page Inquiry",
+        message: contactForm.message.trim(),
+      });
+      setContactSubmitted(true);
+      toast.success("Message received! We'll reply soon.");
+    } catch {
+      toast.error("Could not send message. Please try again.");
+    } finally {
+      setContactSubmitting(false);
+    }
   };
 
   return (
@@ -784,10 +809,11 @@ const LandingPage = () => {
                   <form onSubmit={handleContactSubmit} className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-1.5">
-                        <label className="text-xs font-medium text-zinc-300">
+                        <Label htmlFor="landing-first-name" className="text-xs font-medium text-zinc-300">
                           First Name
-                        </label>
-                        <input
+                        </Label>
+                        <Input
+                          id="landing-first-name"
                           value={contactForm.firstName}
                           onChange={(e) =>
                             setContactForm({
@@ -795,15 +821,16 @@ const LandingPage = () => {
                               firstName: e.target.value,
                             })
                           }
-                          className="w-full h-11 bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-lg px-3.5 text-sm focus:outline-none focus:border-violet-500 transition-colors"
+                          className="h-11 bg-zinc-950 border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-lg text-sm focus-visible:border-violet-500"
                           placeholder="John"
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="text-xs font-medium text-zinc-300">
+                        <Label htmlFor="landing-last-name" className="text-xs font-medium text-zinc-300">
                           Last Name
-                        </label>
-                        <input
+                        </Label>
+                        <Input
+                          id="landing-last-name"
                           value={contactForm.lastName}
                           onChange={(e) =>
                             setContactForm({
@@ -811,16 +838,17 @@ const LandingPage = () => {
                               lastName: e.target.value,
                             })
                           }
-                          className="w-full h-11 bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-lg px-3.5 text-sm focus:outline-none focus:border-violet-500 transition-colors"
+                          className="h-11 bg-zinc-950 border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-lg text-sm focus-visible:border-violet-500"
                           placeholder="Doe"
                         />
                       </div>
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-zinc-300">
+                      <Label htmlFor="landing-email" className="text-xs font-medium text-zinc-300">
                         Email *
-                      </label>
-                      <input
+                      </Label>
+                      <Input
+                        id="landing-email"
                         required
                         type="email"
                         value={contactForm.email}
@@ -830,15 +858,16 @@ const LandingPage = () => {
                             email: e.target.value,
                           })
                         }
-                        className="w-full h-11 bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-lg px-3.5 text-sm focus:outline-none focus:border-violet-500 transition-colors"
+                        className="h-11 bg-zinc-950 border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-lg text-sm focus-visible:border-violet-500"
                         placeholder="you@example.com"
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-zinc-300">
+                      <Label htmlFor="landing-message" className="text-xs font-medium text-zinc-300">
                         Message *
-                      </label>
-                      <textarea
+                      </Label>
+                      <Textarea
+                        id="landing-message"
                         required
                         value={contactForm.message}
                         onChange={(e) =>
@@ -847,16 +876,17 @@ const LandingPage = () => {
                             message: e.target.value,
                           })
                         }
-                        className="w-full min-h-[110px] bg-zinc-950 border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-lg px-3.5 py-3 text-sm focus:outline-none focus:border-violet-500 transition-colors resize-y"
+                        className="min-h-[110px] bg-zinc-950 border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-lg text-sm focus-visible:border-violet-500 resize-y"
                         placeholder="Tell us how we can help..."
                       />
                     </div>
                     <Button
                       type="submit"
+                      disabled={contactSubmitting}
                       className="w-full h-11 bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold rounded-lg gap-2 transition-colors"
                     >
                       <Send className="w-4 h-4" />
-                      Send Message
+                      {contactSubmitting ? "Sending..." : "Send Message"}
                     </Button>
                   </form>
                 )}

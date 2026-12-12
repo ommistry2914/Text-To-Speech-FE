@@ -1,56 +1,57 @@
-export const routes = [
+export interface SidebarNavItem {
+  title: string;
+  url: string;
+  allowedRoles: string[];
+  showInNav?: boolean;
+}
+
+export const routes: SidebarNavItem[] = [
   {
     title: "Home",
     url: "/userDashboard",
     allowedRoles: ["user"],
+    showInNav: true,
   },
   {
     title: "Home",
     url: "/superDashboard",
     allowedRoles: ["superAdmin"],
+    showInNav: true,
   },
   {
     title: "Doc Analyzer",
     url: "/docAnalyzer",
     allowedRoles: ["superAdmin", "user"],
+    showInNav: true,
+  },
+  {
+    title: "AI Assistant",
+    url: "/aiAssistant",
+    allowedRoles: ["superAdmin", "user"],
+    showInNav: true,
+  },
+  {
+    title: "Voice Studio",
+    url: "/voiceStudio",
+    allowedRoles: ["superAdmin", "user"],
+    showInNav: true,
   },
   {
     title: "Contact Us",
     url: "/contactUs",
     allowedRoles: ["superAdmin", "user"],
+    showInNav: true,
   },
-  /* Temporarily commented out - to be used in future
   {
-    title: "Setting",
+    title: "Upgrade to Pro",
+    url: "/upgrade",
+    allowedRoles: ["superAdmin", "user"],
+    showInNav: false,
+  },
+  {
+    title: "Settings",
     url: "/setting",
     allowedRoles: ["superAdmin", "user"],
-  },
-  {
-    title: "Super Admin Setting",
-    url: "/superAdminSetting",
-    allowedRoles: ["superAdmin"],
-  },
-  {
-    title: "User Setting",
-    url: "/userSetting",
-    allowedRoles: ["user"],
-  },
-  */
-];
-
-export const temRoute = [
-  {
-    title: "Home",
-    url: "/userDashboard",
-  },
-  /* Temporarily commented out - to be used in future
-  {
-    title: "Setting",
-    url: "/setting",
-  },
-  */
-  {
-    title: "Contact Us",
-    url: "/contactUs",
+    showInNav: false,
   },
 ];

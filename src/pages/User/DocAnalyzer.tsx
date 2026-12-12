@@ -1,18 +1,27 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   FileText,
   Sparkles,
   MessageSquare,
-  FolderOpen,
-  ShieldCheck,
+  ArrowLeft,
+  UploadCloud,
+  Download,
+  CheckCircle2,
+  Loader2,
+  AlertCircle,
 } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import {
   clearDocChatApi,
   deleteDocumentApi,
+  fetchDocumentPreviewBlobUrlApi,
   getDocumentDetailApi,
   listDocumentsApi,
   processDocumentUntilReadyApi,
@@ -20,10 +29,11 @@ import {
   streamDocChatApi,
   uploadDocumentFileApi,
 } from "@/service/document.service";
-import type {
-  DocChatMessage,
-  DocCitation,
-  UploadStage,
+import {
+  formatBytes,
+  type DocChatMessage,
+  type DocCitation,
+  type UploadStage,
 } from "@/types/document.types";
 import {
   DocUploadZone,
@@ -39,8 +49,8 @@ function getErrorMessage(error: unknown, fallback: string): string {
     typeof error === "object" &&
     error !== null &&
     "response" in error &&
-    typeof (error as { response?: { data?: { message?: string } } }).response?.data
-      ?.message === "string"
+    typeof (error as { response?: { data?: { message?: string } } }).response
+      ?.data?.message === "string"
   ) {
     return (error as { response: { data: { message: string } } }).response.data
       .message;
@@ -53,13 +63,14 @@ function getErrorMessage(error: unknown, fallback: string): string {
 
 const DocAnalyzer: React.FC = () => {
   const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
+  const [selectedDocId, setSelectedDocId] = useState<string | null>(() =>
+    searchParams.get("docId")
+  );
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [mobilePane, setMobilePane] = useState<"library" | "insights" | "chat">(
-    "library"
-  );
+  const [mobilePane, setMobilePane] = useState<"insights" | "chat">("insights");
 
   // Upload & indexing state
   const [uploadStage, setUploadStage] = useState<UploadStage>("idle");
@@ -77,7 +88,16 @@ const DocAnalyzer: React.FC = () => {
   const [localMessages, setLocalMessages] = useState<DocChatMessage[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamingAnswer, setStreamingAnswer] = useState("");
-  const [streamingCitations, setStreamingCitations] = useState<DocCitation[]>([]);
+  const [streamingCitations, setStreamingCitations] = useState<DocCitation[]>(
+    []
+  );
+
+  useEffect(() => {
+    const paramId = searchParams.get("docId");
+    if (paramId && paramId !== selectedDocId) {
+      setSelectedDocId(paramId);
+    }
+  }, [searchParams, selectedDocId]);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search.trim()), 250);
@@ -87,7 +107,11 @@ const DocAnalyzer: React.FC = () => {
   const docsQuery = useQuery({
     queryKey: ["documents", debouncedSearch],
     queryFn: () =>
-      listDocumentsApi({ page: 1, limit: 40, search: debouncedSearch || undefined }),
+      listDocumentsApi({
+        page: 1,
+        limit: 40,
+        search: debouncedSearch || undefined,
+      }),
   });
 
   const documents = useMemo(
@@ -95,13 +119,6 @@ const DocAnalyzer: React.FC = () => {
     [docsQuery.data?.documents]
   );
   const totalBytes = docsQuery.data?.stats?.totalBytes || 0;
-
-  // Auto-select first document on load
-  useEffect(() => {
-    if (!selectedDocId && documents.length > 0) {
-      setSelectedDocId(documents[0]._id);
-    }
-  }, [documents, selectedDocId]);
 
   const detailQuery = useQuery({
     queryKey: ["document-detail", selectedDocId],
@@ -121,13 +138,25 @@ const DocAnalyzer: React.FC = () => {
 
   const activeDoc = detailQuery.data?.document || null;
 
+  const selectDocument = (docId: string | null) => {
+    setSelectedDocId(docId);
+    if (docId) {
+      setSearchParams({ docId });
+      setMobilePane("insights");
+    } else {
+      setSearchParams({});
+    }
+  };
+
   const handleUploadFile = async (file: File) => {
     if (file.size <= 0) {
       toast.error("File is empty. Please select a valid document.");
       return;
     }
     if (file.size > MAX_DOC_FILE_SIZE_BYTES) {
-      toast.error(`File size exceeds the maximum ${MAX_DOC_FILE_SIZE_MB} MB limit`);
+      toast.error(
+        `File size exceeds the maximum ${MAX_DOC_FILE_SIZE_MB} MB limit`
+      );
       return;
     }
 
@@ -147,7 +176,7 @@ const DocAnalyzer: React.FC = () => {
 
       const document = initRes.document;
       setUploadStage("processing");
-      setSelectedDocId(document._id);
+      selectDocument(document._id);
       await queryClient.invalidateQueries({ queryKey: ["documents"] });
 
       await processDocumentUntilReadyApi(document._id, (progressDoc) => {
@@ -200,13 +229,31 @@ const DocAnalyzer: React.FC = () => {
       await deleteDocumentApi(docId);
       toast.success("Document deleted");
       if (selectedDocId === docId) {
-        setSelectedDocId(null);
+        selectDocument(null);
       }
       await queryClient.invalidateQueries({ queryKey: ["documents"] });
     } catch {
       toast.error("Failed to delete document");
     } finally {
       setDeletingId(null);
+    }
+  };
+
+  const handleDownloadActive = async () => {
+    if (!activeDoc) return;
+    try {
+      const res = await fetchDocumentPreviewBlobUrlApi(activeDoc._id, true);
+      if (res.isObjectUrl) {
+        const a = window.document.createElement("a");
+        a.href = res.url;
+        a.download = res.fileName || activeDoc.originalName;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(res.url), 1000);
+      } else {
+        window.open(res.url, "_blank", "noopener,noreferrer");
+      }
+    } catch {
+      toast.error("Failed to download file");
     }
   };
 
@@ -268,110 +315,187 @@ const DocAnalyzer: React.FC = () => {
     }
   };
 
+  // ── VIEW 1: UPLOAD & RECENT DOCUMENTS HUB (Matches Mockup Upload Screen) ──
+  if (!selectedDocId) {
+    return (
+      <div className="max-w-5xl mx-auto space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <div className="w-11 h-11 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+              <FileText className="w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground">
+                Doc Analyzer
+              </h1>
+              <p className="text-sm sm:text-base text-muted-foreground mt-0.5">
+                Upload a document to get instant AI insights, a concise summary, key takeaways, and cited Q&amp;A.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Upload Dropzone Card */}
+        <Card className="border-border bg-card">
+          <CardContent className="p-4 sm:p-6">
+            <DocUploadZone
+              stage={uploadStage}
+              uploadPercent={uploadPercent}
+              indexingProgress={indexingProgress}
+              onFileSelected={handleUploadFile}
+            />
+          </CardContent>
+        </Card>
+
+        {/* Recent Documents Library */}
+        <Card className="border-border bg-card">
+          <CardContent className="p-4 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-base sm:text-lg font-semibold text-foreground">
+                Recent Documents
+              </h2>
+            </div>
+
+            <div className="max-h-[420px] flex flex-col min-h-0">
+              <DocLibraryPanel
+                documents={documents}
+                selectedDocId={selectedDocId}
+                search={search}
+                totalBytes={totalBytes}
+                isLoading={docsQuery.isLoading}
+                deletingId={deletingId}
+                retryingId={retryingId}
+                onSearchChange={setSearch}
+                onSelectDoc={(id) => selectDocument(id)}
+                onDeleteDoc={handleDeleteDoc}
+                onRetryDoc={handleRetryProcess}
+              />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  // ── VIEW 2: DOCUMENT ANALYSIS RESULTS WORKSPACE (Matches Mockup Results Screen) ──
   return (
     <div className="flex flex-col min-h-[calc(100dvh-6.75rem)] lg:h-[calc(100dvh-6.75rem)] max-w-7xl mx-auto space-y-4">
-      {/* Header */}
-      <div className="flex items-center justify-between gap-3 flex-wrap shrink-0">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-2.5">
-            <FileText className="w-6 h-6 text-blue-500" />
-            Doc Analyzer
-          </h1>
-          <p className="text-sm sm:text-base text-muted-foreground mt-0.5">
-            Upload PDFs, Word docs, or text files (up to 2 MB) for instant AI insights &amp; cited Q&amp;A
-          </p>
-        </div>
+      {/* Top File Header Bar */}
+      <Card className="border-border bg-card shrink-0">
+        <CardContent className="p-3.5 sm:px-5 sm:py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="rounded-lg gap-1.5 px-2.5 shrink-0"
+              onClick={() => selectDocument(null)}
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span className="hidden sm:inline">All Docs</span>
+            </Button>
 
-        <Badge
-          variant="outline"
-          className="text-blue-600 dark:text-blue-400 border-blue-500/30 bg-blue-500/5 hidden sm:flex items-center gap-1.5 text-xs px-3 py-1"
-        >
-          <ShieldCheck className="w-3.5 h-3.5" />
-          RAG Citations + Cloud Storage
-        </Badge>
-      </div>
+            <div className="w-9 h-9 rounded-lg bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400 shrink-0">
+              <FileText className="w-4 h-4" />
+            </div>
 
-      {/* Mobile View Switcher */}
-      <div className="grid grid-cols-3 gap-1.5 lg:hidden bg-muted p-1 rounded-xl shrink-0">
-        <button
-          type="button"
-          onClick={() => setMobilePane("library")}
-          className={cn(
-            "flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-all",
-            mobilePane === "library"
-              ? "bg-background text-foreground shadow-sm"
-              : "text-muted-foreground"
-          )}
-        >
-          <FolderOpen className="w-3.5 h-3.5" />
-          Library
-        </button>
-        <button
-          type="button"
-          onClick={() => setMobilePane("insights")}
-          className={cn(
-            "flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-all",
-            mobilePane === "insights"
-              ? "bg-background text-foreground shadow-sm"
-              : "text-muted-foreground"
-          )}
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          Insights
-        </button>
-        <button
-          type="button"
-          onClick={() => setMobilePane("chat")}
-          className={cn(
-            "flex items-center justify-center gap-1.5 py-1.5 rounded-lg text-xs font-medium transition-all",
-            mobilePane === "chat"
-              ? "bg-background text-foreground shadow-sm"
-              : "text-muted-foreground"
-          )}
-        >
-          <MessageSquare className="w-3.5 h-3.5" />
-          AI Chat
-        </button>
-      </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="font-display text-sm sm:text-base font-bold text-foreground truncate max-w-[220px] sm:max-w-md">
+                  {activeDoc?.originalName || "Loading document..."}
+                </h1>
+                {activeDoc?.status === "ready" && (
+                  <Badge
+                    variant="outline"
+                    className="border-emerald-500/30 bg-emerald-500/10 text-emerald-500 text-xs gap-1"
+                  >
+                    <CheckCircle2 className="w-3 h-3" />
+                    Analyzed
+                  </Badge>
+                )}
+                {activeDoc &&
+                  activeDoc.status !== "ready" &&
+                  activeDoc.status !== "failed" && (
+                    <Badge
+                      variant="outline"
+                      className="border-primary/30 bg-primary/10 text-primary text-xs gap-1"
+                    >
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                      {activeDoc.status}
+                    </Badge>
+                  )}
+                {activeDoc?.status === "failed" && (
+                  <Badge
+                    variant="outline"
+                    className="border-destructive/40 bg-destructive/10 text-destructive text-xs gap-1"
+                  >
+                    <AlertCircle className="w-3 h-3" />
+                    Failed
+                  </Badge>
+                )}
+              </div>
 
-      {/* 3-Pane Workspace */}
+              {activeDoc && (
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {formatBytes(activeDoc.fileSize)}
+                  {activeDoc.pageCount > 0
+                    ? ` · ${activeDoc.pageCount} page${
+                        activeDoc.pageCount === 1 ? "" : "s"
+                      }`
+                    : ""}
+                  {activeDoc.wordCount > 0
+                    ? ` · ${activeDoc.wordCount.toLocaleString()} words`
+                    : ""}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 rounded-lg gap-1.5 text-xs"
+              onClick={handleDownloadActive}
+              disabled={!activeDoc}
+            >
+              <Download className="w-3.5 h-3.5" />
+              Download
+            </Button>
+            <Button
+              size="sm"
+              className="h-8 rounded-lg gap-1.5 text-xs"
+              onClick={() => selectDocument(null)}
+            >
+              <UploadCloud className="w-3.5 h-3.5" />
+              Upload New
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Mobile Pane Switcher */}
+      <Tabs
+        value={mobilePane}
+        onValueChange={(v) => setMobilePane(v as "insights" | "chat")}
+        className="lg:hidden shrink-0"
+      >
+        <TabsList className="grid grid-cols-2 w-full">
+          <TabsTrigger value="insights" className="gap-1.5 text-xs">
+            <Sparkles className="w-3.5 h-3.5" />
+            Insights &amp; Preview
+          </TabsTrigger>
+          <TabsTrigger value="chat" className="gap-1.5 text-xs">
+            <MessageSquare className="w-3.5 h-3.5" />
+            Ask AI
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+
+      {/* Main Split Workspace */}
       <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Left: Upload + Library */}
         <div
           className={cn(
-            "lg:col-span-3 flex flex-col min-h-[420px] lg:min-h-0 bg-card border border-border rounded-2xl p-3.5 space-y-3",
-            mobilePane !== "library" && "hidden lg:flex"
-          )}
-        >
-          <DocUploadZone
-            stage={uploadStage}
-            uploadPercent={uploadPercent}
-            indexingProgress={indexingProgress}
-            onFileSelected={handleUploadFile}
-          />
-
-          <DocLibraryPanel
-            documents={documents}
-            selectedDocId={selectedDocId}
-            search={search}
-            totalBytes={totalBytes}
-            isLoading={docsQuery.isLoading}
-            deletingId={deletingId}
-            retryingId={retryingId}
-            onSearchChange={setSearch}
-            onSelectDoc={(id) => {
-              setSelectedDocId(id);
-              setMobilePane("insights");
-            }}
-            onDeleteDoc={handleDeleteDoc}
-            onRetryDoc={handleRetryProcess}
-          />
-        </div>
-
-        {/* Middle: Insights & Preview */}
-        <div
-          className={cn(
-            "lg:col-span-5 min-h-[460px] lg:min-h-0 flex flex-col",
+            "lg:col-span-7 min-h-[460px] lg:min-h-0 flex flex-col",
             mobilePane !== "insights" && "hidden lg:flex"
           )}
         >
@@ -383,24 +507,16 @@ const DocAnalyzer: React.FC = () => {
               isRetrying={retryingId === activeDoc._id}
             />
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center text-center bg-card border border-border rounded-2xl p-8 space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-500">
-                <Sparkles className="w-6 h-6" />
-              </div>
-              <h3 className="text-sm font-semibold text-foreground">
-                No Document Selected
-              </h3>
-              <p className="text-xs text-muted-foreground max-w-xs">
-                Upload a PDF, Word document, Markdown, CSV, or text file on the left to unlock executive summaries, key takeaways, and cited Q&A.
-              </p>
-            </div>
+            <Card className="flex-1 flex items-center justify-center p-8 text-sm text-muted-foreground">
+              <Loader2 className="w-5 h-5 animate-spin mr-2" />
+              Loading analysis...
+            </Card>
           )}
         </div>
 
-        {/* Right: AI Chat */}
         <div
           className={cn(
-            "lg:col-span-4 min-h-[480px] lg:min-h-0 flex flex-col",
+            "lg:col-span-5 min-h-[480px] lg:min-h-0 flex flex-col",
             mobilePane !== "chat" && "hidden lg:flex"
           )}
         >
@@ -417,17 +533,9 @@ const DocAnalyzer: React.FC = () => {
               onClearChat={handleClearChat}
             />
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center text-center bg-card border border-border rounded-2xl p-8 space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-500">
-                <MessageSquare className="w-6 h-6" />
-              </div>
-              <h3 className="text-sm font-semibold text-foreground">
-                Document Q&A Chat
-              </h3>
-              <p className="text-xs text-muted-foreground max-w-xs">
-                Select a processed document to ask questions and get AI answers backed by exact page citations.
-              </p>
-            </div>
+            <Card className="flex-1 flex items-center justify-center p-8 text-sm text-muted-foreground">
+              Loading chat...
+            </Card>
           )}
         </div>
       </div>

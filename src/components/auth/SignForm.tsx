@@ -15,7 +15,7 @@ import {
 import { useAppDispatch, useAppSelector } from "@/slice/hook";
 import { register, resetError, selectAuth } from "@/slice/auth.slice";
 import { Link } from "react-router-dom";
-import { Eye, EyeOff, Loader2, ArrowRight } from "lucide-react";
+import { Eye, EyeOff, Loader2, ArrowRight, Mail, Lock, User } from "lucide-react";
 
 const signupSchema = z
   .object({
@@ -103,12 +103,15 @@ export default function SignUpForm() {
                     First Name
                   </FormLabel>
                   <FormControl>
-                    <Input
-                      type="text"
-                      placeholder="John"
-                      className="bg-zinc-900 border-zinc-800 text-zinc-100 placeholder:text-zinc-500 h-11 text-sm focus:border-violet-500 focus:ring-violet-500/20 transition-colors rounded-lg"
-                      {...field}
-                    />
+                    <div className="relative">
+                      <User className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Input
+                        type="text"
+                        placeholder="John"
+                        className="bg-zinc-900 border-zinc-800 text-zinc-100 placeholder:text-zinc-500 h-11 text-sm pl-10 focus:border-violet-500 focus:ring-violet-500/20 transition-colors rounded-lg"
+                        {...field}
+                      />
+                    </div>
                   </FormControl>
                   <FormMessage className="text-red-400 text-xs" />
                 </FormItem>
@@ -146,12 +149,15 @@ export default function SignUpForm() {
                   Email address
                 </FormLabel>
                 <FormControl>
-                  <Input
-                    type="email"
-                    placeholder="you@example.com"
-                    className="bg-zinc-900 border-zinc-800 text-zinc-100 placeholder:text-zinc-500 h-11 text-sm focus:border-violet-500 focus:ring-violet-500/20 transition-colors rounded-lg"
-                    {...field}
-                  />
+                  <div className="relative">
+                    <Mail className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Input
+                      type="email"
+                      placeholder="you@example.com"
+                      className="bg-zinc-900 border-zinc-800 text-zinc-100 placeholder:text-zinc-500 h-11 text-sm pl-10 focus:border-violet-500 focus:ring-violet-500/20 transition-colors rounded-lg"
+                      {...field}
+                    />
+                  </div>
                 </FormControl>
                 <FormMessage className="text-red-400 text-xs" />
               </FormItem>
@@ -168,24 +174,27 @@ export default function SignUpForm() {
                 </FormLabel>
                 <FormControl>
                   <div className="relative">
+                    <Lock className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <Input
                       type={showPassword ? "text" : "password"}
                       placeholder="Min. 8 chars (Aa, 1, #)"
-                      className="bg-zinc-900 border-zinc-800 text-zinc-100 placeholder:text-zinc-500 h-11 text-sm focus:border-violet-500 focus:ring-violet-500/20 transition-colors rounded-lg pr-11"
+                      className="bg-zinc-900 border-zinc-800 text-zinc-100 placeholder:text-zinc-500 h-11 text-sm pl-10 pr-11 focus:border-violet-500 focus:ring-violet-500/20 transition-colors rounded-lg"
                       {...field}
                     />
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon"
                       onClick={() => setShowPassword(!showPassword)}
                       aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 transition-colors"
+                      className="absolute right-1 top-1/2 -translate-y-1/2 h-9 w-9 text-zinc-400 hover:text-zinc-200 hover:bg-transparent"
                     >
                       {showPassword ? (
                         <EyeOff className="w-4 h-4" />
                       ) : (
                         <Eye className="w-4 h-4" />
                       )}
-                    </button>
+                    </Button>
                   </div>
                 </FormControl>
                 <FormMessage className="text-red-400 text-xs" />
@@ -203,24 +212,27 @@ export default function SignUpForm() {
                 </FormLabel>
                 <FormControl>
                   <div className="relative">
+                    <Lock className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <Input
                       type={showConfirm ? "text" : "password"}
                       placeholder="Repeat your password"
-                      className="bg-zinc-900 border-zinc-800 text-zinc-100 placeholder:text-zinc-500 h-11 text-sm focus:border-violet-500 focus:ring-violet-500/20 transition-colors rounded-lg pr-11"
+                      className="bg-zinc-900 border-zinc-800 text-zinc-100 placeholder:text-zinc-500 h-11 text-sm pl-10 pr-11 focus:border-violet-500 focus:ring-violet-500/20 transition-colors rounded-lg"
                       {...field}
                     />
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon"
                       onClick={() => setShowConfirm(!showConfirm)}
                       aria-label={showConfirm ? "Hide confirm password" : "Show confirm password"}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 transition-colors"
+                      className="absolute right-1 top-1/2 -translate-y-1/2 h-9 w-9 text-zinc-400 hover:text-zinc-200 hover:bg-transparent"
                     >
                       {showConfirm ? (
                         <EyeOff className="w-4 h-4" />
                       ) : (
                         <Eye className="w-4 h-4" />
                       )}
-                    </button>
+                    </Button>
                   </div>
                 </FormControl>
                 <FormMessage className="text-red-400 text-xs" />

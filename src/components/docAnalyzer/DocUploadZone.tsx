@@ -6,6 +6,8 @@ import {
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { formatBytes, type UploadStage } from "@/types/document.types";
@@ -15,6 +17,7 @@ interface DocUploadZoneProps {
   uploadPercent: number;
   indexingProgress: { indexed: number; total: number } | null;
   onFileSelected: (file: File) => void;
+  compact?: boolean;
 }
 
 export const MAX_DOC_FILE_SIZE_MB = 2;
@@ -60,6 +63,7 @@ export const DocUploadZone: React.FC<DocUploadZoneProps> = ({
   uploadPercent,
   indexingProgress,
   onFileSelected,
+  compact = false,
 }) => {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -123,7 +127,7 @@ export const DocUploadZone: React.FC<DocUploadZoneProps> = ({
   };
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -137,12 +141,13 @@ export const DocUploadZone: React.FC<DocUploadZoneProps> = ({
         }}
         onClick={() => !isBusy && inputRef.current?.click()}
         className={cn(
-          "relative rounded-xl border-2 border-dashed p-4 transition-all cursor-pointer select-none",
+          "relative rounded-2xl border-2 border-dashed transition-all cursor-pointer select-none",
+          compact ? "p-4" : "p-7 sm:p-10",
           isDragging
-            ? "border-blue-500 bg-blue-500/10"
+            ? "border-primary bg-primary/10"
             : validationError
-            ? "border-red-500/60 bg-red-500/5 hover:border-red-500"
-            : "border-border bg-background/50 hover:border-blue-500/50 hover:bg-accent/40",
+            ? "border-destructive/60 bg-destructive/5 hover:border-destructive"
+            : "border-border bg-background/50 hover:border-primary/50 hover:bg-accent/30",
           isBusy && "cursor-wait opacity-90"
         )}
       >
@@ -159,37 +164,59 @@ export const DocUploadZone: React.FC<DocUploadZoneProps> = ({
         />
 
         {!isBusy ? (
-          <div className="flex flex-col items-center text-center gap-1.5 py-1.5">
-            <div className="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-500">
-              <UploadCloud className="w-5 h-5" />
+          <div className="flex flex-col items-center text-center gap-2.5">
+            <div
+              className={cn(
+                "rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary",
+                compact ? "w-10 h-10" : "w-12 h-12"
+              )}
+            >
+              <UploadCloud className={compact ? "w-5 h-5" : "w-6 h-6"} />
             </div>
-            <p className="text-sm font-semibold text-foreground">
-              Drop document or click to upload
-            </p>
-            <p className="text-xs text-muted-foreground">
-              PDF, DOCX, TXT, MD, CSV, JSON (Max {MAX_DOC_FILE_SIZE_MB} MB)
-            </p>
+            <div className="space-y-1">
+              <p
+                className={cn(
+                  "font-semibold text-foreground",
+                  compact ? "text-sm" : "text-base sm:text-lg"
+                )}
+              >
+                Upload your document
+              </p>
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                Drag &amp; drop a PDF, DOCX, TXT, MD, CSV, or JSON file (up to{" "}
+                {MAX_DOC_FILE_SIZE_MB} MB)
+              </p>
+            </div>
+            {!compact && (
+              <Button
+                type="button"
+                size="sm"
+                className="mt-1 rounded-xl px-5 h-9 gap-2 font-semibold"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  inputRef.current?.click();
+                }}
+              >
+                <FileUp className="w-4 h-4" />
+                Choose File
+              </Button>
+            )}
           </div>
         ) : (
-          <div className="space-y-2 py-1">
-            <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-foreground">
+          <div className="space-y-3 max-w-md mx-auto py-2">
+            <div className="flex items-center gap-2 text-sm font-medium text-foreground justify-center">
               {stage === "indexing" &&
               indexingProgress &&
               indexingProgress.indexed >= indexingProgress.total &&
               indexingProgress.total > 0 ? (
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
               ) : (
-                <Loader2 className="w-4 h-4 text-blue-500 animate-spin shrink-0" />
+                <Loader2 className="w-4 h-4 text-primary animate-spin shrink-0" />
               )}
               <span className="truncate">{getStageLabel()}</span>
             </div>
-            <div className="w-full h-1.5 rounded-full bg-muted overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-300"
-                style={{ width: `${progressBarPercent()}%` }}
-              />
-            </div>
-            <p className="text-xs text-muted-foreground flex items-center gap-1">
+            <Progress value={progressBarPercent()} className="h-2" />
+            <p className="text-xs text-muted-foreground flex items-center justify-center gap-1.5">
               <FileUp className="w-3.5 h-3.5" />
               Secure chunked upload &amp; serverless indexing
             </p>
@@ -198,7 +225,7 @@ export const DocUploadZone: React.FC<DocUploadZoneProps> = ({
       </div>
 
       {validationError && stage === "idle" && (
-        <div className="flex items-start gap-1.5 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-400">
+        <div className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-xs sm:text-sm text-destructive">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{validationError}</span>
         </div>

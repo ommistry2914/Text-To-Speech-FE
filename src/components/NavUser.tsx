@@ -1,24 +1,22 @@
-import {
-  LogOut,
-  Settings,
-} from "lucide-react";
-
+import { LogOut, Settings, Crown, ChevronDown } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-
+import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "./ui/avatar";
 import { useAppDispatch, useAppSelector } from "@/slice/hook";
 import { logout } from "@/slice/auth.slice";
-import { cn } from "@/lib/utils";
+import { useNavigate } from "react-router-dom";
 
 export function NavUser() {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const user = useAppSelector((state) => state.auth.user);
 
   const firstName = user?.firstName || "";
@@ -33,39 +31,37 @@ export function NavUser() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button
-          className={cn(
-            "flex items-center gap-3 w-full px-3 py-2.5 rounded-xl",
-            "hover:bg-accent transition-all duration-200 text-left group"
-          )}
+        <Button
+          variant="ghost"
+          className="h-10 px-2 sm:px-2.5 rounded-xl flex items-center gap-2.5 hover:bg-accent"
         >
-          <Avatar className="h-9 w-9 rounded-xl border border-border flex-shrink-0">
-            <AvatarFallback className="rounded-xl bg-gradient-to-br from-purple-600 to-violet-600 text-white text-sm font-semibold">
+          <Avatar className="h-8 w-8 rounded-lg border border-border shrink-0">
+            <AvatarFallback className="rounded-lg bg-primary text-primary-foreground text-xs font-semibold">
               {initials || "U"}
             </AvatarFallback>
           </Avatar>
-          <div className="flex-1 min-w-0 hidden md:block">
-            <p className="text-sm font-semibold text-foreground truncate leading-tight">
+          <div className="text-left hidden md:block min-w-0 max-w-[140px]">
+            <p className="text-sm font-medium text-foreground truncate leading-tight">
               {fullName || "User"}
             </p>
-            <p className="text-xs text-muted-foreground truncate">
+            <p className="text-xs text-muted-foreground truncate leading-tight">
               {user?.email || ""}
             </p>
           </div>
-          <Settings className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0 hidden md:block" />
-        </button>
+          <ChevronDown className="w-3.5 h-3.5 text-muted-foreground hidden md:block shrink-0" />
+        </Button>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent
         className="w-60 rounded-xl shadow-lg border-border"
-        side="top"
-        align="start"
+        side="bottom"
+        align="end"
         sideOffset={8}
       >
         <DropdownMenuLabel className="p-3 font-normal">
           <div className="flex items-center gap-3">
             <Avatar className="h-10 w-10 rounded-xl border border-border">
-              <AvatarFallback className="rounded-xl bg-gradient-to-br from-purple-600 to-violet-600 text-white text-sm font-semibold">
+              <AvatarFallback className="rounded-xl bg-primary text-primary-foreground text-sm font-semibold">
                 {initials || "U"}
               </AvatarFallback>
             </Avatar>
@@ -82,29 +78,27 @@ export function NavUser() {
 
         <DropdownMenuSeparator />
 
-        {/* Profile Settings and Preferences temporarily disabled per requirement
         <DropdownMenuGroup>
           <DropdownMenuItem
-            className="gap-2 cursor-pointer"
-            onClick={() => navigate("/userSetting")}
-          >
-            <User className="w-4 h-4 text-muted-foreground" />
-            Profile Settings
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            className="gap-2 cursor-pointer"
+            className="gap-2 cursor-pointer text-sm"
             onClick={() => navigate("/setting")}
           >
             <Settings className="w-4 h-4 text-muted-foreground" />
-            Preferences
+            Settings
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            className="gap-2 cursor-pointer text-sm"
+            onClick={() => navigate("/upgrade")}
+          >
+            <Crown className="w-4 h-4 text-primary" />
+            Upgrade to Pro
           </DropdownMenuItem>
         </DropdownMenuGroup>
 
         <DropdownMenuSeparator />
-        */}
 
         <DropdownMenuItem
-          className="gap-2 cursor-pointer text-red-500 focus:text-red-500 focus:bg-red-500/10"
+          className="gap-2 cursor-pointer text-sm text-destructive focus:text-destructive focus:bg-destructive/10"
           onClick={handleLogout}
         >
           <LogOut className="w-4 h-4" />

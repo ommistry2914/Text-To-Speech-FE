@@ -1,7 +1,7 @@
-import { useState } from "react";
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
@@ -10,307 +10,144 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { routes } from "@/data/sidebarData";
 import darkLogo from "../assets/images/janshoai-logo-2-bg-dark.png";
 import lightLogo from "../assets/images/janshoai-logo-light.png";
-import { Separator } from "./ui/separator";
 import { useAppSelector } from "@/slice/hook";
 import { cn } from "@/lib/utils";
 import {
   Home,
-  Settings,
-  ShieldCheck,
-  User,
   FileText,
   Mic,
   Bot,
   Mail,
-  X,
-  Sparkles,
+  Crown,
+  ArrowRight,
 } from "lucide-react";
-import { Button } from "./ui/button";
 
 const iconMap: Record<string, React.ElementType> = {
   Home,
   "Doc Analyzer": FileText,
-  Setting: Settings,
-  "Super Admin Setting": ShieldCheck,
-  "User Setting": User,
+  "AI Assistant": Bot,
+  "Voice Studio": Mic,
   "Contact Us": Mail,
 };
-
-interface PreviewModalData {
-  title: string;
-  icon: React.ElementType;
-  color: string;
-  bg: string;
-  description: string;
-}
 
 export function AppSidebar({ ...props }) {
   const user = useAppSelector((state) => state.auth.user);
   const location = useLocation();
   const navigate = useNavigate();
-  const [previewModal, setPreviewModal] = useState<PreviewModalData | null>(null);
 
   if (!user) return null;
 
-  const filteredRoutes = routes.filter((route) =>
-    route.allowedRoles.includes(user.role)
+  const navItems = routes.filter(
+    (route) => route.showInNav && route.allowedRoles.includes(user.role)
   );
 
-  const dashboardUrl = user.role === "superAdmin" ? "/superDashboard" : "/userDashboard";
-  const isVoiceActive = location.pathname === "/userDashboard" || location.pathname === "/superDashboard";
-  const isDocActive = location.pathname === "/docAnalyzer";
+  const dashboardUrl =
+    user.role === "superAdmin" ? "/superDashboard" : "/userDashboard";
 
   return (
-    <>
-      <Sidebar
-        {...props}
-        className="border-r border-sidebar-border bg-sidebar"
-      >
-        <div className="h-full flex flex-col bg-sidebar text-sidebar-foreground">
-          {/* Logo — Single clean image with proper size and light/dark contrast */}
-          <SidebarHeader className="px-4 py-4">
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton size="lg" asChild className="hover:bg-sidebar-accent h-12">
-                  <Link to={dashboardUrl} className="flex items-center">
-                    {/* Light Mode Logo (crisp royal-indigo/cyan on white) */}
-                    <img
-                      src={lightLogo}
-                      alt="JanshoAI"
-                      className="h-9 md:h-10 w-auto object-contain block dark:hidden transition-transform duration-300 hover:scale-105"
-                    />
-                    {/* Dark Mode Logo (glowing neon cyber-glow on dark) */}
-                    <img
-                      src={darkLogo}
-                      alt="JanshoAI"
-                      className="h-9 md:h-10 w-auto object-contain hidden dark:block transition-transform duration-300 hover:scale-105"
-                    />
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+    <Sidebar {...props} className="border-r border-sidebar-border bg-sidebar">
+      <div className="h-full flex flex-col bg-sidebar text-sidebar-foreground">
+        {/* Brand Logo */}
+        <SidebarHeader className="px-4 py-4">
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                size="lg"
+                asChild
+                className="hover:bg-sidebar-accent h-11"
+              >
+                <Link to={dashboardUrl} className="flex items-center">
+                  <img
+                    src={lightLogo}
+                    alt="JanshoAI"
+                    className="h-9 w-auto object-contain block dark:hidden"
+                  />
+                  <img
+                    src={darkLogo}
+                    alt="JanshoAI"
+                    className="h-9 w-auto object-contain hidden dark:block"
+                  />
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarHeader>
+
+        <Separator className="bg-sidebar-border" />
+
+        {/* Primary Navigation */}
+        <SidebarContent className="flex-1 px-3 py-4">
+          <SidebarGroup>
+            <SidebarGroupLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2.5 mb-2">
+              Navigation
+            </SidebarGroupLabel>
+            <SidebarMenu className="gap-1.5">
+              {navItems.map((item) => {
+                const Icon = iconMap[item.title] || Home;
+                const isActive = location.pathname === item.url;
+                return (
+                  <SidebarMenuItem key={item.url}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={isActive}
+                      className={cn(
+                        "h-10 px-3 rounded-xl transition-all",
+                        isActive
+                          ? "bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground shadow-sm shadow-primary/25"
+                          : "text-muted-foreground hover:text-foreground hover:bg-sidebar-accent"
+                      )}
+                    >
+                      <Link
+                        to={item.url}
+                        className="flex items-center gap-3 text-sm font-medium"
+                      >
+                        <Icon className="w-4 h-4 shrink-0" />
+                        <span className="truncate">{item.title}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
             </SidebarMenu>
-          </SidebarHeader>
+          </SidebarGroup>
+        </SidebarContent>
 
-          <Separator className="bg-sidebar-border" />
-
-          {/* AI Tools Vertical Section */}
-          <div className="px-3 pt-4 pb-2">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2 mb-2.5">
-              AI Tools
-            </p>
-            <div className="flex flex-col gap-2">
-              {/* Voice Generator - Active Tool */}
-              <Link
-                to={dashboardUrl}
-                className={cn(
-                  "flex items-center gap-3 p-3 rounded-xl border transition-all text-left group",
-                  isVoiceActive
-                    ? "bg-purple-500/10 border-purple-500/30 text-purple-600 dark:text-purple-300 shadow-sm"
-                    : "bg-card/50 border-border hover:bg-accent/70 text-foreground"
-                )}
-              >
-                <div className="w-9 h-9 rounded-lg bg-purple-500/15 border border-purple-500/25 flex items-center justify-center flex-shrink-0">
-                  <Mic className="w-4 h-4 text-purple-500" />
+        {/* Bottom Upgrade to Pro Card (Matches Reference Mockups) */}
+        <SidebarFooter className="p-3">
+          <Card className="border-primary/25 bg-gradient-to-br from-primary/15 via-card to-card shadow-sm">
+            <CardContent className="p-4 space-y-3">
+              <div className="flex items-center gap-2">
+                <div className="w-7 h-7 rounded-lg bg-primary/20 border border-primary/30 flex items-center justify-center text-primary">
+                  <Crown className="w-4 h-4" />
                 </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span className="text-sm font-semibold truncate">Voice Studio</span>
-                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-medium">
-                      Live
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground truncate">Text-to-speech studio</p>
-                </div>
-              </Link>
-
-              {/* Document Analyzer - Live Tool */}
-              <Link
-                to="/docAnalyzer"
-                className={cn(
-                  "flex items-center gap-3 p-3 rounded-xl border transition-all text-left group",
-                  isDocActive
-                    ? "bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-300 shadow-sm"
-                    : "bg-card/50 border-border hover:bg-accent/70 text-foreground"
-                )}
-              >
-                <div className="w-9 h-9 rounded-lg bg-blue-500/15 border border-blue-500/25 flex items-center justify-center flex-shrink-0">
-                  <FileText className="w-4 h-4 text-blue-500" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span className="text-sm font-semibold truncate">Doc Analyzer</span>
-                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-medium">
-                      Live
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground truncate">Chat with PDFs &amp; docs</p>
-                </div>
-              </Link>
-
-              {/* AI Assistant - Chat (Upcoming / Preview) */}
-              <button
-                type="button"
-                onClick={() =>
-                  setPreviewModal({
-                    title: "AI Chat Assistant",
-                    icon: Bot,
-                    color: "text-pink-500",
-                    bg: "bg-pink-500/15 border-pink-500/25",
-                    description:
-                      "Smart conversational AI for research, copywriting, brainstorming, and code assistance. Request early beta access by contacting us.",
-                  })
-                }
-                className="flex items-center gap-3 p-3 rounded-xl border border-border bg-card/50 hover:bg-accent/70 transition-all text-left group"
-              >
-                <div className="w-9 h-9 rounded-lg bg-pink-500/15 border border-pink-500/25 flex items-center justify-center flex-shrink-0">
-                  <Bot className="w-4 h-4 text-pink-500" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span className="text-sm font-semibold truncate">AI Assistant</span>
-                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-medium">
-                      Soon
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground truncate">Cross-doc research</p>
-                </div>
-              </button>
-
-              {/* Contact Us - Support link right in vertical tools */}
-              <Link
-                to="/contactUs"
-                className={cn(
-                  "flex items-center gap-3 p-3 rounded-xl border transition-all text-left group",
-                  location.pathname === "/contactUs"
-                    ? "bg-primary/10 border-primary/30 text-primary shadow-sm"
-                    : "bg-card/50 border-border hover:bg-accent/70 text-foreground"
-                )}
-              >
-                <div className="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center flex-shrink-0">
-                  <Mail className="w-4 h-4 text-emerald-500" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span className="text-sm font-semibold truncate">Contact Us</span>
-                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-medium">
-                      Support
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground truncate">Get help &amp; feedback</p>
-                </div>
-              </Link>
-            </div>
-          </div>
-
-          <Separator className="bg-sidebar-border mx-3 my-2" style={{ width: "calc(100% - 1.5rem)" }} />
-
-          {/* Navigation Section */}
-          <SidebarContent className="flex-1 px-3">
-            <SidebarGroup>
-              <SidebarGroupLabel className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider px-2 mb-1">
-                Navigation
-              </SidebarGroupLabel>
-              <SidebarMenu className="gap-1">
-                {filteredRoutes.map((item) => {
-                  const Icon = iconMap[item.title] || Home;
-                  const isActive = location.pathname === item.url;
-                  return (
-                    <SidebarMenuItem key={item.url}>
-                      <SidebarMenuButton asChild className="px-3 py-2 h-10 rounded-lg">
-                        <Link
-                          to={item.url}
-                          className={cn(
-                            "flex items-center gap-3 font-medium text-sm transition-all",
-                            isActive
-                              ? "bg-primary/10 text-primary font-semibold"
-                              : "text-muted-foreground hover:text-foreground hover:bg-accent"
-                          )}
-                        >
-                          <Icon
-                            className={cn(
-                              "w-4 h-4 flex-shrink-0",
-                              isActive ? "text-primary" : "text-muted-foreground"
-                            )}
-                          />
-                          {item.title}
-                          {isActive && (
-                            <span className="ml-auto w-1.5 h-1.5 rounded-full bg-primary" />
-                          )}
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  );
-                })}
-              </SidebarMenu>
-            </SidebarGroup>
-          </SidebarContent>
-
-          {/* Note: Profile/dropdown was removed from bottom of sidebar per request, as it is already present in the top navbar */}
-
-          <SidebarRail />
-        </div>
-      </Sidebar>
-
-      {/* Early Access / Preview Modal for Docs & Chat */}
-      {previewModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-sm rounded-2xl bg-card border border-border p-6 shadow-2xl space-y-4">
-            <button
-              onClick={() => setPreviewModal(null)}
-              className="absolute top-4 right-4 text-muted-foreground hover:text-foreground rounded-lg p-1 hover:bg-accent transition-colors"
-            >
-              <X className="w-4 h-4" />
-            </button>
-            <div className="flex items-center gap-3">
-              <div
-                className={cn(
-                  "w-11 h-11 rounded-xl flex items-center justify-center border",
-                  previewModal.bg
-                )}
-              >
-                <previewModal.icon className={cn("w-6 h-6", previewModal.color)} />
-              </div>
-              <div>
-                <h3 className="font-semibold text-sm text-foreground">
-                  {previewModal.title}
-                </h3>
-                <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 font-medium">
-                  <Sparkles className="w-2.5 h-2.5" />
-                  Coming Soon
+                <span className="text-sm font-semibold text-foreground">
+                  Upgrade to Pro
                 </span>
               </div>
-            </div>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              {previewModal.description}
-            </p>
-            <div className="flex items-center gap-2 pt-2">
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Unlock higher limits, faster processing &amp; advanced AI features.
+              </p>
               <Button
                 size="sm"
-                className="flex-1 bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white rounded-xl text-xs gap-1.5"
-                onClick={() => {
-                  setPreviewModal(null);
-                  navigate("/contactUs");
-                }}
+                className="w-full h-9 rounded-lg text-xs font-semibold gap-1.5"
+                onClick={() => navigate("/upgrade")}
               >
-                <Mail className="w-3.5 h-3.5" />
-                Contact for Access
+                Upgrade Now
+                <ArrowRight className="w-3.5 h-3.5" />
               </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                className="rounded-xl text-xs"
-                onClick={() => setPreviewModal(null)}
-              >
-                Close
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-    </>
+            </CardContent>
+          </Card>
+        </SidebarFooter>
+
+        <SidebarRail />
+      </div>
+    </Sidebar>
   );
 }

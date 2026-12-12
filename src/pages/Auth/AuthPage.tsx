@@ -23,12 +23,12 @@ const toolCards = [
   },
   {
     icon: Bot,
-    iconColor: "text-zinc-300",
-    bg: "bg-zinc-800 border-zinc-700",
-    badge: "Roadmap",
-    badgeStyle: "bg-zinc-800 text-zinc-300 border-zinc-700",
-    title: "AI Chat Assistant",
-    desc: "Cross-document workspace research assistant",
+    iconColor: "text-emerald-400",
+    bg: "bg-emerald-500/10 border-emerald-500/25",
+    badge: "Live",
+    badgeStyle: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+    title: "AI Assistant",
+    desc: "Write, summarize, brainstorm, and debug with AI",
   },
 ];
 

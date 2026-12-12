@@ -1,21 +1,23 @@
-import Layout from '@/Layout'
-// import Setting from '@/pages/Setting/Setting'
-import SuperAdminHome from '@/pages/SuperAdmin/SuperAdminHome'
-import DocAnalyzer from '@/pages/User/DocAnalyzer'
-// import SuperAdminSetting from '@/pages/SuperAdmin/SuperAdminSetting'
-import DashboardContact from '@/pages/DashboardContact'
-import { Route } from 'react-router-dom'
+import Layout from "@/Layout";
+import DashboardHome from "@/pages/User/DashboardHome";
+import DocAnalyzer from "@/pages/User/DocAnalyzer";
+import AiAssistant from "@/pages/User/AiAssistant";
+import Home from "@/pages/User/Home";
+import UpgradePlan from "@/pages/User/UpgradePlan";
+import Setting from "@/pages/Setting/Setting";
+import DashboardContact from "@/pages/DashboardContact";
+import { Route } from "react-router-dom";
 
 const SuperAdminRoutes = () => (
-    <Route element={<Layout/>}>
-        <Route path='/superDashboard' element={<SuperAdminHome/>}/>
-        <Route path='/docAnalyzer' element={<DocAnalyzer/>}/>
-        <Route path='/contactUs' element={<DashboardContact/>}/>
-        {/* Temporarily commented out - to be used in future
-        <Route path='/setting' element={<Setting/>}/>
-        <Route path='/superAdminSetting' element={<SuperAdminSetting/>}/>
-        */}
-    </Route>
-)
+  <Route element={<Layout />}>
+    <Route path="/superDashboard" element={<DashboardHome />} />
+    <Route path="/docAnalyzer" element={<DocAnalyzer />} />
+    <Route path="/aiAssistant" element={<AiAssistant />} />
+    <Route path="/voiceStudio" element={<Home />} />
+    <Route path="/contactUs" element={<DashboardContact />} />
+    <Route path="/upgrade" element={<UpgradePlan />} />
+    <Route path="/setting" element={<Setting />} />
+  </Route>
+);
 
-export default SuperAdminRoutes
+export default SuperAdminRoutes;
